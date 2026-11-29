@@ -482,3 +482,189 @@ Adding capabilities must never erase or invalidate existing Actor properties.
 Conversion should be non-destructive.
 
 If capability removal is introduced in the future, it must account for any data or dependencies created while that capability was active. Removing a capability must not silently destroy unrelated Actor information.
+
+## Inventory and Resources
+
+GRIMOIRE separates physical inventory management from resource management while allowing both systems to interact.
+
+### Inventory
+
+An Actor's Inventory manages the Objects it possesses.
+
+Inventory operations include:
+- Adding and removing Objects.
+- Transferring Objects between Actors.
+- Equipping and unequipping equipment.
+- Consuming Objects.
+- Managing quantities and item stacks.
+- Tracking weight and other inventory-related properties.
+
+Physical Objects belong to an Actor's inventory or another appropriate Game location.
+
+An inventory must maintain the actual quantities of physical Objects. These quantities must not be duplicated in independent resource counters.
+
+### Resources
+
+Resources represent quantities or capabilities that an Actor can use, consume, restore, or manage.
+
+Examples include:
+- Ki.
+- Spell slots.
+- Rage.
+- Stamina.
+- Ammunition.
+- Arrows.
+- Torches.
+
+A Resource Pool maintains its current amount and maximum capacity.
+
+For example:
+
+`Ki: 2/4`
+
+The Actor currently has 2 Ki points out of a maximum capacity of 4.
+
+Resource operations include:
+- Creating resource pools.
+- Increasing maximum capacity.
+- Consuming resources.
+- Restoring resources.
+- Setting current amounts.
+- Listing available resources.
+
+Proposed command structure:
+
+`res create <actor> <resource> <amount> [options]`
+
+`res grow <actor> <resource> <amount> [options]`
+
+`res use <actor> <resource> <amount>`
+
+`res restore <actor> <resource> <amount>`
+
+`res set <actor> <resource> <amount>`
+
+`res list <actor>`
+
+### Resource Growth
+
+Increasing a Resource Pool's maximum capacity may have different effects on its current amount.
+
+Three behaviors are proposed:
+
+- **Default:** Increase maximum capacity while preserving the current amount.
+- **Fill (`f`):** Increase maximum capacity and fill the entire pool.
+- **Bonus (`b`):** Increase maximum capacity and add the new capacity amount to the current amount.
+
+For example, starting with a pool of `0/2`:
+
+| Operation | Result |
+|---|---:|
+| `res grow Albor ki 1` | 0/3 |
+| `res grow Albor ki 1 f` | 3/3 |
+| `res grow Albor ki 1 b` | 1/3 |
+
+These operations must respect the pool's maximum capacity and must not produce invalid states.
+
+### Resource Categories
+
+GRIMOIRE should support different kinds of Resource Pools.
+
+**Abstract Resources**
+
+These represent capabilities or quantities that do not require physical Objects.
+
+Examples:
+- Ki.
+- Spell slots.
+- Rage.
+- Stamina.
+
+Their quantities are managed directly by the Resource system.
+
+**Inventory-Backed Resources**
+
+These represent physical Objects that the Actor can consume or use through a convenient resource interface.
+
+Examples:
+- Arrows.
+- Torches.
+- Potions.
+- Ammunition.
+
+An Inventory-Backed Resource is bound to an inventory item.
+
+The Resource interface displays and manipulates the actual inventory quantity rather than maintaining a separate counter.
+
+### Inventory-Backed Resource Binding
+
+Proposed commands:
+
+`res create Albor 'arrows' 20`
+
+`res bind Albor 'arrows' 'arrows'`
+
+The first command creates a resource definition with a maximum capacity of 20.
+
+The second binds it to the corresponding physical inventory item.
+
+If Albor possesses 17 arrows, the Resource interface displays:
+
+`Arrows: 17/20`
+
+Using one arrow through the Resource interface removes one physical arrow from inventory.
+
+Likewise, adding or removing arrows through inventory operations automatically updates the displayed Resource quantity.
+
+For example:
+
+- `res use Albor 'arrows' 1` reduces the inventory quantity by one.
+- `item add Albor 'arrows' 5` increases the inventory quantity by five.
+- `item del Albor 'arrows' 3` decreases the inventory quantity by three.
+
+The Resource interface must always reflect the actual inventory quantity.
+
+The maximum capacity is a Resource property, not an inventory restriction. An Actor may possess more physical items than the Resource Pool's maximum capacity.
+
+### Unbinding Resources
+
+A bound Resource may be disconnected from its inventory item.
+
+Proposed commands:
+
+`res unbind Albor 'arrows'`
+
+Breaks the binding while preserving the current quantity as an independent Resource Pool.
+
+`res unbind Albor 'arrows' e`
+
+Breaks the binding and empties the Resource Pool.
+
+The latter operation must not delete or consume the physical Objects remaining in inventory.
+
+### Single Source of Truth
+
+Inventory-backed Resources must never maintain an independent copy of physical inventory quantities.
+
+Inventory remains the authoritative source of truth.
+
+Resource operations affecting bound quantities must use the corresponding Inventory operations.
+
+This prevents inconsistencies between the inventory and resource displays.
+
+### Resource Independence
+
+Resource Pools belong to individual Actor Instances.
+
+Two Actors originating from the same Definition must have independent Resource Pools.
+
+Consuming a resource from one Actor must never affect another Actor's resources.
+
+### Design Principles
+
+- Physical Objects are managed through Inventory.
+- Abstract quantities are managed through Resources.
+- Inventory-backed Resources are interfaces to physical inventory quantities, not duplicated counters.
+- Resource operations must validate availability and capacity.
+- Failed operations must leave the Game unchanged.
+- Inventory and Resource changes must be recorded in Game History.
