@@ -825,3 +825,162 @@ Reference material explains rules and concepts; it does not execute them.
 For example, `scroll AC` explains Armor Class, while the Mechanics system is responsible for calculating or applying rules that involve Armor Class.
 
 This keeps documentation accessible during a session without mixing explanations with game operations.
+
+## Future System: Audio and Environments
+
+### 1. Audio Channels
+
+GRIMOIRE will eventually include an audio management system designed to provide atmospheric sound during tabletop RPG sessions.
+
+The system will initially provide four standard, independent playback channels:
+
+| Channel | Purpose | Examples |
+|---|---|---|
+| BGM | Background music | Tavern music, battle themes, dungeon ambience |
+| BGSFX 1 | Primary environmental ambience | Rain, storms, wind, forests, oceans |
+| BGSFX 2 | Secondary environmental ambience | Conversations, crowds, campfires, machinery |
+| SFX | Individual sound effects | Sword clashes, doors, footsteps, spell casting |
+
+The two BGSFX channels allow the GM to combine environmental conditions with environmental activity.
+
+For example, a tavern scene could use heavy rain on BGSFX 1 and people chatting on BGSFX 2. The same conversation recording could later be reused for a gathering around campfires.
+
+Audio assets are independent of channels and can be assigned wherever appropriate.
+
+The system should eventually allow additional channels if required.
+
+### 2. Audio Assets and Playback
+
+Audio files and their metadata belong to an Audio Collection.
+
+Each channel maintains its own playback configuration, including:
+
+- Assigned audio asset.
+- Volume.
+- Playback state.
+- Looping behavior.
+- Crossfade behavior when changing audio.
+
+The system should support individual channel controls and a master volume.
+
+Master volume affects the overall output without modifying individual channel volume settings.
+
+### 3. Audio Commands
+
+The `audio` command manages playback and channel configuration.
+
+Examples:
+
+```text
+audio bgm play tavern_music
+audio bgsfx1 play heavy_rain
+audio bgsfx2 play pub_happy
+audio sfx play door_open
+
+audio bgm stop
+audio stop bgm
+audio stop all
+
+audio bgm volume 70
+audio master volume 85
+
+audio bgm pause
+audio bgm resume
+```
+
+Both `audio bgm stop` and `audio stop bgm` may be accepted as equivalent commands.
+
+Stopping playback does not erase the channel's configuration.
+
+The system should support looping and independent volume adjustments for each channel.
+
+### 4. Crossfading and Transitions
+
+Crossfading is enabled by default whenever a channel changes its assigned audio.
+
+For example:
+
+```text
+audio bgm play tavern_music
+```
+
+If another track is already playing, GRIMOIRE smoothly transitions to the new track.
+
+The GM may disable crossfading for an individual operation using the `nc` option:
+
+```text
+audio bgm play tavern_music nc
+```
+
+`nc` means *no crossfade*, causing the new audio to replace the previous one immediately.
+
+Crossfade duration should eventually be configurable.
+
+### 5. Audio Environments
+
+An Environment is a reusable definition containing a complete audio configuration.
+
+It stores:
+
+- Audio asset assigned to each channel.
+- Individual channel volumes.
+- Master volume.
+- Playback and looping settings.
+- Other relevant playback configuration.
+
+Environments belong to a dedicated Environment Collection and can be reused across Games.
+
+Examples:
+
+| Environment | BGM | BGSFX 1 | BGSFX 2 |
+|---|---|---|---|
+| `happy_pub_rain` | Tavern music | Heavy rain | Happy pub |
+| `dangerous_mountain` | Suspense music | Strong wind | Distant thunder |
+| `peaceful_camp` | Campfire music | Forest night | People chatting |
+| `abandoned_castle` | Dark ambience | Wind | Creaking wood |
+
+### 6. Environment Commands
+
+The `env` command manages saved environments.
+
+Examples:
+
+```text
+env save current happy_pub_rain
+env play happy_pub_rain
+env show happy_pub_rain
+env list
+env delete happy_pub_rain
+```
+
+`env save current` captures the current audio configuration and stores it as a reusable Environment definition.
+
+`env play` loads the selected environment's configuration and applies it to the active channels.
+
+Changing environments uses crossfading by default, allowing the different channels to transition smoothly.
+
+### 7. Environment Independence and Cloning
+
+Environment definitions remain independent of active Game configurations.
+
+Playing an environment does not modify its original definition.
+
+The GM may modify the active configuration and save it as a new environment.
+
+In the future, environments may support cloning and variations.
+
+For example, `dangerous_mountain_storm` could be created by cloning `dangerous_mountain` and changing its weather ambience.
+
+This follows the same independent-cloning philosophy used throughout GRIMOIRE's Collections.
+
+### 8. Separation of Responsibilities
+
+The audio system distinguishes three concepts:
+
+- **Audio Assets:** The actual sound files and their metadata.
+- **Audio Channels:** Independent playback layers.
+- **Audio Environments:** Reusable configurations combining audio assets and playback settings.
+
+The active Game maintains its current audio configuration, while the reusable definitions remain stored in the Environment Collection.
+
+The audio subsystem is a future feature and should be implemented after the core Game, Collections, and Persistence foundations are established.
