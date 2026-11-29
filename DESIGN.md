@@ -668,3 +668,160 @@ Consuming a resource from one Actor must never affect another Actor's resources.
 - Resource operations must validate availability and capacity.
 - Failed operations must leave the Game unchanged.
 - Inventory and Resource changes must be recorded in Game History.
+
+## Commands and Interface
+
+### 1. Command-Driven Interface
+
+GRIMOIRE will initially use a terminal-based, command-driven interface.
+
+The command system should be concise and expressive, combining the efficiency of a Linux terminal with vocabulary that feels natural in a tabletop RPG environment.
+
+Commands should be easy to remember, predictable, and consistent across the application.
+
+The general structure is:
+
+`<domain> <operation> <arguments> [options]`
+
+- **Domain:** Identifies the system or category being addressed.
+- **Operation:** Describes what the user wants to do.
+- **Arguments:** Identify the target entities and provide required values.
+- **Options:** Modify how an operation is performed.
+
+For example:
+
+```text
+player add Albor
+actor damage Goblin_A 3
+item add Albor 'arrows' 10
+res use Albor 'ki' 1
+trash restore Skeleton_A
+scroll magic_windwall
+```
+
+The entity name is an argument, not a command. This keeps the command vocabulary organized around operations rather than individual characters or objects.
+
+### 2. Command Domains
+
+Commands are grouped by responsibility.
+
+Initial domains include:
+
+| Domain | Responsibility |
+|---|---|
+| `player` | Player character operations |
+| `actor` | General actor operations |
+| `item` | Inventory and object operations |
+| `res` | Abstract and inventory-backed resources |
+| `troop` | Troop definitions and group operations |
+| `game` | Game creation, selection, and management |
+| `trash` | Recovering or permanently removing deleted instances |
+| `scroll` | Searching and reading reference material |
+
+Future systems may introduce additional domains, such as `craft` for crafting operations.
+
+The command vocabulary can evolve as the application grows. Commands should remain consistent rather than introducing unrelated syntax for every new feature.
+
+### 3. Arguments and Naming
+
+Commands operate on entity names, values, and other parameters.
+
+Names containing spaces can be enclosed in quotation marks:
+
+```text
+item add Albor 'Healing Potion' 2
+scroll 'Armor Class'
+```
+
+Names are convenient identifiers for the GM, but they are not the actual identity of an entity. Every entity has an internal unique ID, allowing names to change without breaking references.
+
+Aliases may be provided for frequently used operations:
+
+```text
+player rename Albor Blikz
+player ren Albor Blikz
+```
+
+Both forms should invoke the same operation.
+
+Optional flags may also be supported:
+
+```text
+player add Albor --hp roll
+summon Skeleton_Squad --count 2 --hp roll
+```
+
+The exact flag syntax and available shortcuts will be established as the command system develops.
+
+### 4. Command Processing and Responsibilities
+
+Commands are an interface to the application, not the place where game rules are implemented.
+
+The processing flow is:
+
+**GM → Interface → Command Parser → Application → Domain → Persistence**
+
+Each layer has a distinct responsibility:
+
+- **Interface:** Receives user input and displays responses.
+- **Command Parser:** Interprets the input, identifies the domain, operation, arguments, and options, and reports syntax errors.
+- **Application:** Coordinates the requested operation and retrieves the necessary entities.
+- **Domain:** Owns the entities, rules, validations, and actual state changes.
+- **Persistence:** Stores and retrieves the resulting state.
+
+For example, `actor damage Goblin_A 3` should not contain damage calculations inside the parser. The parser identifies the requested operation and its arguments; the application locates the actor; the domain validates and applies the damage.
+
+This separation allows the same operations to be used by different interfaces without duplicating game logic.
+
+### 5. Error Handling and Feedback
+
+GRIMOIRE should provide clear, useful responses to commands.
+
+Errors should identify what went wrong whenever possible:
+
+- Entity not found.
+- Invalid argument or operation.
+- Insufficient resources.
+- Invalid state transition.
+- Missing or incompatible definition.
+- Invalid command syntax.
+
+A failed operation must not leave the Game in a partially modified state.
+
+Operations should either complete successfully or leave the previous state unchanged. This is especially important for operations involving multiple entities, such as summoning a troop.
+
+The interface should communicate successful changes as well as failures, allowing the GM to understand what happened without inspecting internal data.
+
+### 6. Multiple Interfaces
+
+The terminal will be the initial interface, but it should not dictate how the underlying application works.
+
+A future menu-driven interface may provide navigation through entities, inventories, collections, rules, and other systems.
+
+Both interfaces must use the same application operations and domain logic.
+
+This means that adding a graphical or navigable interface later should not require rewriting the mechanics or data model.
+
+The interface may eventually be switchable through a configurable keyboard shortcut, but this is not required for the initial version.
+
+### 7. Reference and Documentation Commands
+
+The `scroll` command provides access to the reference material stored in Collections.
+
+Examples:
+
+```text
+scroll AC
+scroll armor_class
+scroll magic_windwall
+```
+
+The command should resolve known names and aliases to the corresponding reference entry.
+
+Calling `scroll` without an argument may open an index of available material, allowing the GM to browse entries alphabetically or search for a subject.
+
+Reference material explains rules and concepts; it does not execute them.
+
+For example, `scroll AC` explains Armor Class, while the Mechanics system is responsible for calculating or applying rules that involve Armor Class.
+
+This keeps documentation accessible during a session without mixing explanations with game operations.
