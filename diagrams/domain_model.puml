@@ -1,0 +1,94 @@
+```plantuml
+@startuml
+title GRIMOIRE - Domain Model (Layer 1)
+
+skinparam classAttributeIconSize 0
+
+class Application {
+    - activeGameId
+}
+
+class Collection {
+    - id
+    - name
+    - version
+}
+
+class Game {
+    - id
+    - name
+    - createdAt
+    - modifiedAt
+}
+
+abstract class Definition {
+    - id
+    - name
+}
+
+class ActorDefinition
+class ObjectDefinition
+
+abstract class GameEntity {
+    - id
+    - name
+    - provenance
+}
+
+class Actor
+class Object
+
+Application "1" o-- "*" Collection : accesses
+Application "1" o-- "*" Game : manages
+
+Collection "1" *-- "*" Definition : contains
+
+Definition <|-- ActorDefinition
+Definition <|-- ObjectDefinition
+
+Game "1" *-- "*" GameEntity : contains
+
+GameEntity <|-- Actor
+GameEntity <|-- Object
+
+ActorDefinition ..> Actor : creates snapshot
+ObjectDefinition ..> Object : creates snapshot
+
+Game "*" --> "*" Collection : uses
+
+' Actor capabilities
+
+class Actor {
+    - currentHP
+    - maximumHP
+    - armorClass
+    - conditions
+}
+
+class CreatureData {
+    - creatureType
+    - size
+    - challengeRating
+}
+
+class CharacterData {
+    - characterClass
+    - subclass
+    - level
+    - experience
+    - background
+}
+
+class Inventory
+class ResourcePool
+class Provenance
+
+Actor "1" *-- "0..1" CreatureData
+Actor "1" *-- "0..1" CharacterData
+
+Actor "1" *-- "1" Inventory
+Actor "1" *-- "*" ResourcePool
+GameEntity "1" *-- "1" Provenance
+
+@enduml
+```

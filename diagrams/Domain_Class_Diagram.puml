@@ -1,0 +1,21 @@
+@startuml
+
+class Game
+
+class Actor
+class Object
+class Party
+class Group
+class Encounter
+
+Game "1" *-- "*" Actor
+Game "1" *-- "*" Object
+Game "1" *-- "1" Party
+Game "1" *-- "*" Group
+Game "1" *-- "*" Encounter
+
+Party "1" o-- "*" Actor
+Group "1" o-- "*" Actor
+Encounter "1" o-- "*" Actor
+
+@enduml
