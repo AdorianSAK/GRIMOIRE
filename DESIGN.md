@@ -984,3 +984,256 @@ The audio system distinguishes three concepts:
 The active Game maintains its current audio configuration, while the reusable definitions remain stored in the Environment Collection.
 
 The audio subsystem is a future feature and should be implemented after the core Game, Collections, and Persistence foundations are established.
+
+## Mechanics and Rules
+
+### 1. Design Philosophy
+
+GRIMOIRE is a Dungeon Master's supporting tool, not an autonomous game manager or rules engine.
+
+The GM remains responsible for interpreting and applying the rules of the RPG system being played.
+
+GRIMOIRE focuses on bookkeeping, information retrieval, calculations directly related to stored values, and encounter organization.
+
+It should help the GM manage a session without interrupting the flow of the game.
+
+### 2. Character and Creature Information
+
+GRIMOIRE stores relevant RPG information, including:
+
+- Ability scores.
+- Skills and proficiencies.
+- Saving throws.
+- Armor Class.
+- Hit Points.
+- Movement.
+- Resistances and vulnerabilities.
+- Conditions and status effects.
+- Resources and abilities.
+
+This information is primarily intended for quick retrieval and record keeping.
+
+The GM can query an entity's information instead of interrupting players or relying on manually maintained notes.
+
+GRIMOIRE does not independently determine whether an attack hits, whether a saving throw succeeds, or whether an action is permitted by the rules.
+
+### 3. Dice and Rolls
+
+Physical dice remain the primary method of rolling during sessions.
+
+GRIMOIRE may provide optional dice simulation when the GM wants to make a secret roll without physically rolling behind the screen.
+
+Dice simulation is a supporting feature, not a requirement for normal gameplay.
+
+The GM remains responsible for deciding which dice to roll, interpreting the results, and applying the consequences.
+
+### 4. Damage, Healing, and State Changes
+
+GRIMOIRE records changes communicated by the GM.
+
+Examples:
+
+```text
+player damage Balandir 4
+player heal Balandir 6
+
+actor damage Goblin_A 3
+actor heal Goblin_A 2
+```
+
+The system updates the corresponding entity's state.
+
+It does not independently calculate attack damage, determine critical hits, apply resistance rules, or decide whether healing is permitted.
+
+The GM determines the result and communicates the change to GRIMOIRE.
+
+### 5. Initiative and Encounter Management
+
+Initiative management is a central feature of GRIMOIRE.
+
+The GM records initiative rolls for participating actors. GRIMOIRE automatically sorts combatants by their recorded initiative values.
+
+The encounter maintains an ordered list of participants and tracks the current turn.
+
+Example:
+
+```text
+initiative start
+initiative next
+initiative next
+initiative next
+```
+
+The `initiative next` operation advances to the next participant in the encounter.
+
+The system should display the current participant and relevant turn information.
+
+The GM must be able to modify initiative values, add or remove participants, and correct the order when necessary.
+
+Rules for resolving initiative ties remain under the GM's control.
+
+GRIMOIRE organizes the encounter; it does not dictate how combat must be conducted.
+
+### 6. Rules and Reference Material
+
+The Rules Collection stores reference material for the GM.
+
+The `scroll` command retrieves and displays these entries, behaving similarly to a terminal command that reads a documentation file.
+
+Entries may include:
+
+- General RPG rules.
+- Combat mechanics.
+- Conditions and status effects.
+- Equipment and items.
+- Spells and abilities.
+- Skills and saving throws.
+- House rules and GM notes.
+
+The reference system provides information but does not execute the rules it describes.
+
+The GM consults the documentation and decides how to apply it during the session.
+
+## Persistence and Data Integrity
+
+### 1. File-Based Storage
+
+GRIMOIRE will initially use a file-based persistence system.
+
+JSON is the preferred storage format because it is human-readable, supports structured data, and integrates well with C++.
+
+The implementation may use the `nlohmann/json` library.
+
+Games and Collections are stored independently.
+
+Each Game is an independent saved record that can be loaded, modified, and saved without affecting other Games.
+
+Collections remain reusable libraries, independent of individual Game files.
+
+The physical organization of files may evolve as the project grows.
+
+### 2. Game Loading and Application State
+
+GRIMOIRE distinguishes between the main application menu and an active Game.
+
+When no Game is loaded, the application operates in its main menu.
+
+The GM may create a new Game or load an existing one.
+
+Loading a Game activates its state and makes Game-dependent commands available.
+
+The `game load` operation switches to another Game, closing the currently active Game before loading the selected one.
+
+The current Game must be saved before switching.
+
+Commands that require an active Game should not be available when no Game is loaded.
+
+### 3. Automatic Saving
+
+GRIMOIRE automatically saves persistent changes after every successful state-changing operation.
+
+The GM should not need to manually save after each command.
+
+For example, when damage is applied to an actor, the operation updates the Game and saves the resulting state.
+
+Failed operations must not modify persistent data.
+
+A manual save command may still be provided as an additional convenience.
+
+### 4. Safe File Writing
+
+The persistence system should avoid directly overwriting the only valid copy of a Game file.
+
+Instead, saving should follow a safer replacement process:
+
+1. Serialize the updated state.
+2. Write it to a temporary file.
+3. Verify that the write completed successfully.
+4. Replace the previous file with the new one using an atomic replacement operation.
+
+This reduces the risk of losing an entire Game due to interruption during saving.
+
+The system should report persistence failures clearly and avoid claiming that a change was saved when it was not.
+
+### 5. Unique IDs and References
+
+Every entity receives an internal unique identifier.
+
+Display names are intended for human interaction, while internal IDs provide stable identity.
+
+An entity can be renamed without changing its ID.
+
+Relationships between entities should use internal IDs rather than display names whenever possible.
+
+This prevents ambiguity when multiple entities share the same name.
+
+Globally unique identifiers, such as UUIDs, are preferred.
+
+### 6. Definitions and Instance Snapshots
+
+When an entity is instantiated from a Collection definition, its relevant definition data is copied into the new instance.
+
+The instance becomes independent of subsequent changes to its source definition.
+
+For example, modifying the Goblin definition must not modify Goblin_A in an existing Game.
+
+Instances may retain provenance information identifying their original definition and creation history.
+
+Provenance records origin, not a live dependency.
+
+This approach prioritizes independence and data integrity over minimizing duplicated information.
+
+### 7. Backups and Recovery
+
+GRIMOIRE should maintain automatic backups of Game files.
+
+Backups may be created:
+
+- When a Game is loaded.
+- Periodically during active sessions.
+- Before potentially destructive operations.
+
+The number of retained backups should eventually be configurable.
+
+The GM should be able to inspect available backups and restore an earlier Game state when necessary.
+
+Backup and recovery operations must avoid silently overwriting the only available valid version.
+
+### 8. Trash and Deletion
+
+Deleted entities should initially be moved to a Trash collection rather than permanently removed.
+
+Trash supports:
+
+- Listing deleted entities.
+- Restoring previously deleted entities.
+- Permanently deleting individual entries.
+- Emptying the Trash.
+
+Trash must preserve sufficient information to restore an entity correctly.
+
+Game instances, Collection definitions, and entire Games have different ownership and lifecycle rules, even though they may share the same general Trash philosophy.
+
+### 9. Data Consistency and Atomic Operations
+
+Operations that modify multiple entities or data structures must preserve consistency.
+
+An operation should either complete successfully or leave the previous state unchanged.
+
+For example, summoning a troop containing five actors should create all five actors or none of them.
+
+The same principle applies to operations involving inventory transfers, resource consumption, crafting, and other multi-step changes.
+
+Validation should occur before committing changes whenever possible.
+
+The persistence system must not save partially completed operations as valid Game states.
+
+### 10. Data Integrity and Versioning
+
+Game and Collection files should contain format-version information.
+
+This allows GRIMOIRE to identify files created by different application versions.
+
+Future changes to the data model may require migration procedures to update older files without losing information.
+
+The system should detect unreadable, incomplete, or incompatible files and provide useful recovery options rather than silently discarding their contents.
