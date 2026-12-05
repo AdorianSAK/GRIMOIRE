@@ -1,8 +1,11 @@
-```plantuml
 @startuml
-title GRIMOIRE - Domain Model (Layer 1)
+title GRIMOIRE - Domain Model
 
 skinparam classAttributeIconSize 0
+
+' ==================================================
+' LAYER 1: APPLICATION, COLLECTIONS AND GAMES
+' ==================================================
 
 class Application {
     - activeGameId
@@ -56,14 +59,10 @@ ObjectDefinition ..> Object : creates snapshot
 
 Game "*" --> "*" Collection : uses
 
-' Actor capabilities
 
-class Actor {
-    - currentHP
-    - maximumHP
-    - armorClass
-    - conditions
-}
+' ==================================================
+' LAYER 2: ACTORS AND CAPABILITIES
+' ==================================================
 
 class CreatureData {
     - creatureType
@@ -80,15 +79,383 @@ class CharacterData {
 }
 
 class Inventory
-class ResourcePool
+abstract class ResourcePool {
+    - id
+    - name
+}
+
+class AbstractResource {
+    - currentAmount
+    - maximumAmount
+}
+
+class InventoryResource
+
+ResourcePool <|-- AbstractResource
+ResourcePool <|-- InventoryResource
+
+InventoryResource --> Object : tracks quantity of
+
+note right of InventoryResource
+  Does not maintain an independent
+  quantity.
+
+  Reads and modifies the quantity
+  of its associated inventory object.
+end note
+
 class Provenance
+
+class Actor {
+    - currentHP
+    - maximumHP
+    - armorClass
+    - conditions
+}
 
 Actor "1" *-- "0..1" CreatureData
 Actor "1" *-- "0..1" CharacterData
 
 Actor "1" *-- "1" Inventory
 Actor "1" *-- "*" ResourcePool
+
 GameEntity "1" *-- "1" Provenance
 
+
+' ==================================================
+' LAYER 3: OBJECTS AND INVENTORY
+' ==================================================
+
+class Object {
+    - weight
+    - value
+    - durability
+    - properties
+}
+
+class InventoryEntry {
+    - quantity
+}
+
+Inventory "1" -- "*" InventoryEntry : contains
+InventoryEntry "*" --> "1" Object : references
+
+note right of InventoryEntry
+  Represents a quantity of identical
+  objects or a single independent object.
+
+  Individually tracked objects have
+  quantity = 1.
+end note
+
+note right of Object
+  Every Object belongs to one Game.
+
+  It occupies exactly one location
+  at a time.
+
+  Examples:
+  - Actor inventory
+  - Container
+  - World location
+end note
+
+' ==================================================
+' LAYER 4: GROUPS, PARTY AND ENCOUNTERS
+' ==================================================
+
+class Party {
+}
+
+class PartyMember {
+}
+
+class Group {
+    - id
+    - name
+}
+
+class GroupMember {
+}
+
+class ActorStateSnapshot {
+    - capturedAt
+    - stateData
+}
+
+class Encounter {
+    - id
+    - name
+    - status
+    - activeTurnParticipantId
+    - startedAt
+    - endedAt
+}
+
+class EncounterParticipant {
+    - initiative
+    - turnOrderPosition
+}
+
+
+' Game ownership
+
+Game "1" *-- "0..1" Party
+Game "1" *-- "*" Group
+Game "1" *-- "*" Encounter
+
+
+' Party membership
+
+Party "1" *-- "*" PartyMember
+PartyMember "*" --> "1" Actor : references
+
+
+' Group membership and reset baseline
+
+Group "1" *-- "*" GroupMember
+GroupMember "*" --> "1" Actor : references
+
+GroupMember "1" *-- "1" ActorStateSnapshot : baseline
+
+
+' Encounter participation
+
+Encounter "1" *-- "*" EncounterParticipant
+EncounterParticipant "*" --> "1" Actor : references
+
+
+' Explanatory notes
+
+note right of Group
+  A Group organizes existing Actors.
+
+  Each member has its own baseline.
+
+  Reset restores members to
+  their captured baseline.
+end note
+
+note right of Encounter
+  An Encounter manages its own
+  lifecycle and initiative order.
+
+  Ending an Encounter does not
+  delete its participants.
+end note
+
+note bottom of PartyMember
+  Membership does not transfer
+  ownership of an Actor.
+end note
+
+' ==================================================
+' LAYER 5B: TRASH AND HISTORY
+' ==================================================
+
+class Trash
+
+class TrashEntry {
+    - deletedAt
+    - entityId
+    - entityType
+}
+
+class History
+
+class HistoryEntry {
+    - id
+    - timestamp
+    - eventType
+    - description
+    - actorId
+    - entityId
+}
+
+
+' Game ownership
+
+Game "1" *-- "1" Trash
+Game "1" *-- "1" History
+
+
+' Trash management
+
+Trash "1" *-- "*" TrashEntry
+
+TrashEntry "1" --> "0..1" GameEntity : preserves
+
+
+' Historical records
+
+History "1" *-- "*" HistoryEntry
+
+
+note right of TrashEntry
+  Preserves an entity until
+  restoration or permanent deletion.
+
+  Restored entities retain their
+  identity and state, but do not
+  automatically regain relationships.
+end note
+
+note right of HistoryEntry
+  Historical records survive
+  permanent entity deletion.
+
+  References may identify entities
+  that no longer exist.
+
+end note
+
+' ==================================================
+' LAYER 6A: TROOPS
+' ==================================================
+
+class TroopDefinition {
+    - id
+    - name
+}
+
+class TroopEntry {
+    - quantity
+}
+
+TroopDefinition "1" *-- "*" TroopEntry
+TroopEntry "*" --> "1" ActorDefinition : references
+
+note right of TroopDefinition
+  Reusable blueprint for creating
+  multiple independent Actors.
+
+  Summoning creates all requested
+  instances atomically.
+end note
+
+' ==================================================
+' LAYER 6B: CRAFTING
+' ==================================================
+
+class Recipe {
+    - id
+    - name
+}
+
+class RecipeIngredient {
+    - quantity
+}
+
+class CraftingOperation {
+    - id
+    - status
+    - startedAt
+    - completedAt
+}
+
+class CraftingResult {
+    - customEdited
+}
+
+Definition <|-- Recipe
+
+Recipe "1" *-- "*" RecipeIngredient
+RecipeIngredient "*" --> "1" ObjectDefinition : requires
+
+Game "1" *-- "*" CraftingOperation
+
+CraftingOperation "*" --> "1" Recipe : uses
+CraftingOperation "*" --> "1" Actor : performed by
+
+CraftingOperation "1" *-- "0..1" CraftingResult
+CraftingResult --> Object : produces
+
+note right of CraftingOperation
+  Materials are consumed when
+  crafting successfully starts.
+
+  Failed operations do not
+  automatically return materials.
+
+  Pending operations can be
+  completed or failed later.
+end note
+
+note right of CraftingResult
+  Represents the outcome of
+  a completed crafting operation.
+
+  Custom editing is optional.
+
+end note
+
+' ==================================================
+' LAYER 6C: AUDIO AND ENVIRONMENTS
+' ==================================================
+
+class AudioAsset {
+    - id
+    - name
+    - filePath
+}
+
+class Environment {
+    - id
+    - name
+}
+
+class EnvironmentChannel {
+    - channelType
+    - volume
+    - looping
+    - crossfade
+}
+
+class AudioSystem {
+    - masterVolume
+}
+
+class AudioChannel {
+    - channelType
+    - volume
+    - playbackState
+    - looping
+}
+
+class AudioPlayback {
+    - position
+}
+
+Collection "1" *-- "*" AudioAsset : stores
+
+Collection "1" *-- "*" Environment : stores
+
+Environment "1" *-- "4" EnvironmentChannel
+EnvironmentChannel "*" --> "0..1" AudioAsset : uses
+
+Application "1" *-- "1" AudioSystem
+
+AudioSystem "1" *-- "4" AudioChannel
+AudioChannel "1" *-- "0..1" AudioPlayback
+AudioPlayback "*" --> "1" AudioAsset : plays
+
+note right of Environment
+  Reusable configuration containing
+  the four standard audio channels:
+
+  - BGM
+  - BGSFX 1
+  - BGSFX 2
+  - SFX
+end note
+
+note right of AudioSystem
+  Maintains active playback.
+
+  Playing an Environment applies
+  its configuration without
+  modifying its definition.
+  
+end note
+
 @enduml
-```
