@@ -1,12 +1,15 @@
 #include <iostream>
 #include "grimoire/core/id.hpp"
 #include "grimoire/collections/definition.hpp"
+#include "grimoire/collections/image_asset.hpp"
 
 int main()
 {
     //std::cout << "GRIMOIRE v0.1.0\n";
 
     using grimoire::core::Id;
+    using grimoire::collections::ImageFormat;
+    using grimoire::collections::ImageAsset;
 
     Id first = Id::generate();
     Id second = Id::generate();
@@ -30,7 +33,12 @@ int main()
         }
     };
 
-    TestDefinition goblin("Goblin", "A small, cunning humanoid.");
+    TestDefinition goblin(
+        "Goblin",
+        "A small, cunning humanoid.",
+        std::nullopt,
+        ImageAsset{ImageFormat::PNG}
+    );
 
     std::cout << "ID: " << goblin.getId().toString() << '\n';
     std::cout << "Name: " << goblin.getName() << '\n';
@@ -39,6 +47,16 @@ int main()
 
     std::cout << "Has provenance: "
               << goblin.getProvenance().has_value() << '\n';
+    std::cout << "Has Image: "
+              << goblin.getImage().has_value() << '\n';
+
+    if(goblin.getImage().has_value())
+    {
+        std::cout << "Goblin has an image.\n";
+        std::cout << "Image format: "
+                  << static_cast<int>(goblin.getImage()->format)
+                  << '\n';
+    }
 
     //TestDefinition invalid("");   //  Not working Test Definition
 

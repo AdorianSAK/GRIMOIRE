@@ -1,7 +1,7 @@
 #include "grimoire/collections/definition.hpp"
+#include "grimoire/collections/image_asset.hpp"
 
-#include <chrono>
-#include <cstdlib>
+#include <optional>
 #include <stdexcept>
 #include <utility>
 
@@ -10,13 +10,15 @@ namespace grimoire::collections
 	Definition::Definition(
 		const std::string& name,
 		const std::string& description,
-		std::optional<core::Provenance> provenance
+		std::optional<core::Provenance> provenance,
+		std::optional<ImageAsset> image
 	)
 		:id(core::Id::generate()),
 		name(name),
 		description(description),
 		createdAt(std::chrono::system_clock::now()),
-		provenance(std::move(provenance))
+		provenance(std::move(provenance)),
+		image(std::move(image))
 	{
 		if(name.empty() || name.find_first_not_of(" \t\n\r") == std::string::npos)
 			throw std::invalid_argument("Definition name cannot be empty.");
@@ -45,5 +47,10 @@ namespace grimoire::collections
 	const std::optional<core::Provenance>& Definition::getProvenance() const
 	{
 		return provenance;
+	}
+
+	const std::optional<ImageAsset>& Definition::getImage() const
+	{
+		return image;
 	}
 }
