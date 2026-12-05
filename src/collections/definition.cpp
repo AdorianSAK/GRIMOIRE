@@ -1,4 +1,4 @@
-#include "grimoire/collections/definitions.hpp"
+#include "grimoire/collections/definition.hpp"
 
 #include <chrono>
 #include <cstdlib>
@@ -14,34 +14,35 @@ namespace grimoire::collections
 	)
 		:id(core::Id::generate()),
 		name(name),
+		description(description),
 		createdAt(std::chrono::system_clock::now()),
-		provemamce(std::move(provenance))
+		provenance(std::move(provenance))
 	{
 		if(name.empty() || name.find_first_not_of(" \t\n\r") == std::string::npos)
-			throw std::invalid_argument("Definition name cannot be empty");
+			throw std::invalid_argument("Definition name cannot be empty.");
 	}
 
-	const core::Id& Definitions::getId() const
+	const core::Id& Definition::getId() const
 	{
 		return id;
 	}
 
-	const std::string& Definitions::getName() const
+	const std::string& Definition::getName() const
 	{
 		return name;
 	}
 
-	const std::string& Definitions::getDescription() const
+	const std::string& Definition::getDescription() const
 	{
 		return description;
 	}
 
-	const std::chrono::std::system_clock::time_point& Definition__getCreatedAt() const
+	const std::chrono::system_clock::time_point& Definition::getCreatedAt() const
 	{
-		return crateAt;
+		return createdAt;
 	}
 
-	const std::optional<core::provenance>& definitions::getPovenance() const
+	const std::optional<core::Provenance>& Definition::getProvenance() const
 	{
 		return provenance;
 	}

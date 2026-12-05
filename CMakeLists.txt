@@ -12,6 +12,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(grimoire
 src/main.cpp
 src/core/id.cpp
+src/collections/definition.cpp
 )
 
 target_include_directories(grimoire PRIVATE include)

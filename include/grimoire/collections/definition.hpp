@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grimoire/core/id.cpp"
+#include "grimoire/core/id.hpp"
 #include "grimoire/core/provenance.hpp"
 
 #include <chrono>
