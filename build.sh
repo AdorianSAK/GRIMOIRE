@@ -2,7 +2,7 @@
 
 set -e
 
-echo "=== GRIMOIDE BUILD ==="
+echo "=== GRIMOIRE BUILD ==="
 
 cmake -S . -B build
 cmake --build build
