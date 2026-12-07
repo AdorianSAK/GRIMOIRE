@@ -29,6 +29,7 @@ int main()
         "Dungeons & Dragons 5th Edition"
     );
 
+    /*
     std::cout << "Collection ID: "
               << bestiary.getId().toString() << '\n';
 
@@ -40,6 +41,7 @@ int main()
 
     std::cout << "Definitions: "
               << bestiary.getDefinitionCount() << '\n';
+    */
 
     class TestDefinition : public grimoire::collections::Definition
     {
@@ -58,15 +60,44 @@ int main()
     );
 
     const auto goblinId = goblin->getId();
-
+    
     bestiary.addDefinition(std::move(goblin));
 
+    auto* goblinPtr = bestiary.findById(goblinId);
+
+    if(goblinPtr)
+    {
+        goblinPtr->setDescription(
+            "A cunning humanoid that inhabits dark places."
+        );
+
+        std::cout << goblinPtr->getDescription() << '\n';
+
+        goblinPtr->setDescription("");
+
+        std::cout << "Description cleared: "
+                  << goblinPtr->getDescription().empty()
+                  << '\n';
+    }
+
+    /*
+
     bestiary.renameDefinition(goblinId, "Hobgoblin");
+
+    auto* renamed = bestiary.findById(goblinId);
+
+    if(renamed)
+    {
+        std::cout << "Renamed: " << renamed->getName() << '\n';
+        std::cout << "ID preserved: "
+                  << (renamed->getId() == goblinId) << '\n';
+    }
+
+    bestiary.renameDefinition(goblinId, "HOBGOBLIN");
 
     std::cout << "Definitions: "
               << bestiary.getDefinitionCount() << '\n';
 
-    /*
     std::cout << "Goblin pointer is empty: "
               << (goblin == nullptr) << '\n';
 
@@ -79,7 +110,6 @@ int main()
     {
         std::cout << "Definition not found.\n";
     }
-    */
 
     auto* goblinById = bestiary.findById(goblinId);
 
@@ -91,7 +121,6 @@ int main()
     {
         std::cout << "Definition not found.\n";
     }
-
 
     auto removedGoblin = bestiary.removeDefinition(goblinId);
 
@@ -109,7 +138,6 @@ int main()
     if(!missingGoblin)
         std::cout << "Definition not found.\n";         
 
-    /*
     try
     {
         auto anotherGoblin = std::make_unique<TestDefinition>(

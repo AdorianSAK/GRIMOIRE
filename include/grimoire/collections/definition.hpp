@@ -21,10 +21,9 @@ namespace grimoire::collections
 
 	private:
 		std::string name;
-
-	protected:
 		std::string description;
 
+	protected:
 		const std::chrono::system_clock::time_point createdAt;
 
 		const std::optional<core::Provenance> provenance;
@@ -45,9 +44,10 @@ namespace grimoire::collections
 		const core::Id& getId() const;
 		const std::string& getName() const;
 		const std::string& getDescription() const;
-
 		const std::chrono::system_clock::time_point& getCreatedAt() const;
 		const std::optional<core::Provenance>& getProvenance() const;
 		const std::optional<ImageAsset>& getImage() const;
+
+		void setDescription(const std::string& description);
 	};
 }

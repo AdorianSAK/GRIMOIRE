@@ -53,4 +53,9 @@ namespace grimoire::collections
 	{
 		return image;
 	}
+
+	void Definition::setDescription(const std::string& description)
+	{
+		this->description = description;
+	}
 }
