@@ -13,6 +13,7 @@ add_executable(grimoire
 src/main.cpp
 src/core/id.cpp
 src/collections/definition.cpp
+src/collections/collection.cpp
 )
 
 target_include_directories(grimoire PRIVATE include)
