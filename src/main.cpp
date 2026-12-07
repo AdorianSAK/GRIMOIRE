@@ -2,6 +2,7 @@
 #include "grimoire/core/id.hpp"
 #include "grimoire/collections/definition.hpp"
 #include "grimoire/collections/image_asset.hpp"
+#include "grimoire/collections/collection.hpp"
 
 int main()
 {
@@ -10,6 +11,7 @@ int main()
     using grimoire::core::Id;
     using grimoire::collections::ImageFormat;
     using grimoire::collections::ImageAsset;
+    using grimoire::collections::Definition;
 
     Id first = Id::generate();
     Id second = Id::generate();
@@ -22,6 +24,23 @@ int main()
     //  ===     WARNING!    ===
     //  === TESTING CLASS   ===
 
+    grimoire::collections::Collection bestiary(
+        "DnD_5e",
+        "Dungeons & Dragons 5th Edition"
+    );
+
+    std::cout << "Collection ID: "
+              << bestiary.getId().toString() << '\n';
+
+    std::cout << "Name: "
+              << bestiary.getName() << '\n';
+
+    std::cout << "Description: "
+              << bestiary.getDescription() << '\n';
+
+    std::cout << "Definitions: "
+              << bestiary.getDefinitionCount() << '\n';
+
     class TestDefinition : public grimoire::collections::Definition
     {
     public:
@@ -32,6 +51,93 @@ int main()
             return "Type";
         }
     };
+
+    auto goblin = std::make_unique<TestDefinition>(
+        "Goblin",
+        "A small, cunning humanoid."
+    );
+
+    const auto goblinId = goblin->getId();
+
+    bestiary.addDefinition(std::move(goblin));
+
+    bestiary.renameDefinition(goblinId, "Hobgoblin");
+
+    std::cout << "Definitions: "
+              << bestiary.getDefinitionCount() << '\n';
+
+    /*
+    std::cout << "Goblin pointer is empty: "
+              << (goblin == nullptr) << '\n';
+
+    std::cout << "Looking for 'gObLiN'.\n";
+
+    if(auto* goblin = bestiary.findByName("gObLiN"))
+    {
+        std::cout << goblin->getName() << " was found.\n";
+    }else
+    {
+        std::cout << "Definition not found.\n";
+    }
+    */
+
+    auto* goblinById = bestiary.findById(goblinId);
+
+    if(goblinById != nullptr)
+    {
+        std::cout << goblinId.toString() << " was found!\n";
+        std::cout << "Name: " << goblinById->getName() << '\n';
+    }else
+    {
+        std::cout << "Definition not found.\n";
+    }
+
+
+    auto removedGoblin = bestiary.removeDefinition(goblinId);
+
+    if(removedGoblin)
+    {
+        std::cout << "Removed: "
+                  << removedGoblin->getName() << '\n';
+    }
+
+    std::cout << "Definitions: "
+              << bestiary.getDefinitionCount() << '\n';
+
+    auto missingGoblin = bestiary.removeDefinition(goblinId);
+
+    if(!missingGoblin)
+        std::cout << "Definition not found.\n";         
+
+    /*
+    try
+    {
+        auto anotherGoblin = std::make_unique<TestDefinition>(
+            "GOBLIN",
+            "Another goblin."
+        );
+
+        bestiary.addDefinition(std::move(anotherGoblin));
+    }
+    catch(const std::invalid_argument& e)
+    {
+        std::cout << "Duplicate rejected "
+                  << e.what() << '\n';
+    }
+
+    try
+    {
+        std::unique_ptr<Definition> emptyDefinition;
+
+        bestiary.addDefinition(std::move(emptyDefinition));
+    }
+    catch(const std::invalid_argument& e)
+    {
+        std::cout << "Null rejected: " << e.what() << '\n';
+    }
+
+    std::cout << "Definitions: "
+              << bestiary.getDefinitionCount() << '\n';
 
     TestDefinition goblin(
         "Goblin",
@@ -68,6 +174,7 @@ int main()
     {
         std::cout << "Caught exception: " << e.what() << '\n';
     }
+    */
 
     return 0;
 }

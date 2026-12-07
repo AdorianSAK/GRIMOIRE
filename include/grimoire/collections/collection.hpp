@@ -6,6 +6,7 @@
 #include <chrono>
 #include <memory>
 #include <vector>
+#include <algorithm>
 
 namespace grimoire::collections
 {
@@ -33,5 +34,17 @@ namespace grimoire::collections
 		const std::chrono::system_clock::time_point& getCreatedAt() const;
 
 		std::size_t getDefinitionCount() const;
+
+		void addDefinition(std::unique_ptr<Definition> definition);
+
+		Definition* findByName(const std::string& name);
+		Definition* findById(const core::Id& id);
+
+		std::unique_ptr<Definition> removeDefinition(const core::Id& id);
+
+		bool renameDefinition(
+			const core::Id& id,
+			const std::string& newName
+		);
 	};
 }

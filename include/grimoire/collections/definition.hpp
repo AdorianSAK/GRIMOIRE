@@ -3,24 +3,29 @@
 #include "grimoire/core/id.hpp"
 #include "grimoire/core/provenance.hpp"
 #include "grimoire/collections/image_asset.hpp"
-#include "image_asset.hpp"
 
 #include <chrono>
 #include <optional>
 #include <string>
-#include <cstdlib>
 
 namespace grimoire::collections
 {
+	class Collection;
+
 	class Definition
 	{
+		friend class Collection;
+
 	protected:
 		const core::Id id;
 
+	private:
 		std::string name;
+
+	protected:
 		std::string description;
 
-		std::chrono::system_clock::time_point createdAt;
+		const std::chrono::system_clock::time_point createdAt;
 
 		const std::optional<core::Provenance> provenance;
 		const std::optional<ImageAsset> image;
