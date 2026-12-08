@@ -7,6 +7,7 @@
 #include <memory>
 #include <vector>
 #include <algorithm>
+#include <cstddef>
 
 namespace grimoire::collections
 {
@@ -41,11 +42,21 @@ namespace grimoire::collections
 		Definition* findByName(const std::string& name);
 		Definition* findById(const core::Id& id);
 
+		const Definition* findByName(const std::string& name) const;
+		const Definition* findById(const core::Id& id) const;
+
 		std::unique_ptr<Definition> removeDefinition(const core::Id& id);
 
 		bool renameDefinition(
 			const core::Id& id,
 			const std::string& newName
 		);
+
+		Definition* getDefinitionAt(std::size_t index);
+
+		const Definition* getDefinitionAt(std::size_t index) const;
+
+		//	Temporal Definition iterator
+		//const std::vector<std::unique_ptr<Definition>>& getDefinitions() const;
 	};
 }

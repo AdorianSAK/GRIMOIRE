@@ -65,12 +65,72 @@ int main()
 
     auto* goblinPtr = bestiary.findById(goblinId);
 
+    bestiary.addDefinition(
+        std::make_unique<TestDefinition>("Orc", "A brutish humanoid.")
+    );
+
+    bestiary.addDefinition(
+        std::make_unique<TestDefinition>("Dragon", "A mighty reptile.")
+    );
+
+    bestiary.addDefinition(
+        std::make_unique<TestDefinition>("Bandit", "A common criminal.")
+    );
+
+    bestiary.addDefinition(
+        std::make_unique<TestDefinition>("Goblin 1")
+    );
+
+    bestiary.addDefinition(
+        std::make_unique<TestDefinition>("Goblin 10")
+    );
+
+    bestiary.addDefinition(
+        std::make_unique<TestDefinition>("Goblin 2")
+    );
+
+    bestiary.addDefinition(
+        std::make_unique<TestDefinition>("Goblin 02")
+    );
+
+    bestiary.addDefinition(
+        std::make_unique<TestDefinition>("Goblin 000")
+    );
+
+    bestiary.addDefinition(
+        std::make_unique<TestDefinition>("Goblin 00")
+    );
+
+    //for(const auto& definition : bestiary.getDefinitions())
+    //{
+    //    std::cout << definition->getName() << '\n';
+    //}
+
+    for(std::size_t i = 0; i < bestiary.getDefinitionCount(); i ++)
+    {
+        auto* definition = bestiary.getDefinitionAt(i);
+
+        if(definition)
+            std::cout << definition->getName() << '\n';
+    }
+
     if(goblinPtr)
     {
+        /*
         goblinPtr->setDescription(
             "A cunning humanoid that inhabits dark places."
         );
+        */
 
+        bestiary.renameDefinition(
+            goblinPtr->getId(), "A goblin"
+        );
+
+        std::cout << "Definition with ID "
+                  << goblinPtr->getId().toString()
+                  << " was changed.\n";
+
+        /*
         std::cout << goblinPtr->getName()
                   << " description is: "
                   << goblinPtr->getDescription() << '\n';
@@ -88,9 +148,30 @@ int main()
                   << " description empty? "
                   << goblinPtr->getDescription().empty()
                   << '\n';
+        */
     }
 
+    for(std::size_t i = 0; i < bestiary.getDefinitionCount(); i ++)
+    {
+        auto* definition = bestiary.getDefinitionAt(i);
+
+        if(definition)
+            std::cout << definition->getName() << '\n';
+    }
+
+    auto* invalid = bestiary.getDefinitionAt(
+        bestiary.getDefinitionCount()
+    );
+
+    std::cout << "Invalid index? " << (invalid == nullptr) << '\n';
+
+    //for(const auto& definition : bestiary.getDefinitions())
+    //{
+    //    std::cout << definition->getName() << '\n';
+    //}
+
     /*
+
     bestiary.renameDefinition(goblinId, "Hobgoblin");
 
     auto* renamed = bestiary.findById(goblinId);
