@@ -21,6 +21,7 @@ namespace grimoire::collections
 		const std::chrono::system_clock::time_point createdAt;
 
 		std::vector<std::unique_ptr<Definition>> definitions;
+		void sortDefinitions();
 
 	public:
 		Collection(

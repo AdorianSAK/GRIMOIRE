@@ -71,17 +71,26 @@ int main()
             "A cunning humanoid that inhabits dark places."
         );
 
-        std::cout << goblinPtr->getDescription() << '\n';
+        std::cout << goblinPtr->getName()
+                  << " description is: "
+                  << goblinPtr->getDescription() << '\n';
+    
+        goblinPtr->setDescription("Nothing.");
+    
+        std::cout << "Description changed to: "
+                  << goblinPtr->getDescription() << '\n';
 
         goblinPtr->setDescription("");
+        std::cout << "Description changed to: "
+                  << goblinPtr->getDescription() << '\n';
 
-        std::cout << "Description cleared: "
+        std::cout << "Is " << goblinPtr->getName()
+                  << " description empty? "
                   << goblinPtr->getDescription().empty()
                   << '\n';
     }
 
     /*
-
     bestiary.renameDefinition(goblinId, "Hobgoblin");
 
     auto* renamed = bestiary.findById(goblinId);

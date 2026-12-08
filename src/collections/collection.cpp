@@ -160,4 +160,12 @@ namespace grimoire::collections
 
 		return true;
 	}
+
+	void Collection::sortDefinitions()
+	{
+		std::sort(
+			definitions.begin(),
+			
+		);
+	}
 }
