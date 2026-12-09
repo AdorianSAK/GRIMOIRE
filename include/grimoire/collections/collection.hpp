@@ -6,8 +6,9 @@
 #include <chrono>
 #include <memory>
 #include <vector>
-#include <algorithm>
+//#include <algorithm>
 #include <cstddef>
+#include <string>
 
 namespace grimoire::collections
 {
@@ -55,6 +56,9 @@ namespace grimoire::collections
 		Definition* getDefinitionAt(std::size_t index);
 
 		const Definition* getDefinitionAt(std::size_t index) const;
+
+		void setDescription(const std::string& description);
+		void rename(const std::string& newName);
 
 		//	Temporal Definition iterator
 		//const std::vector<std::unique_ptr<Definition>>& getDefinitions() const;

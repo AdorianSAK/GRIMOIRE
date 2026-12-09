@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <stdexcept>
+#include <algorithm>
 
 namespace grimoire::collections
 {
@@ -86,6 +87,12 @@ namespace grimoire::collections
 
 			return lhs.size() < rhs.size();
 		}
+
+		bool isValidName(const std::string& name)
+		{
+			return !name.empty() &&
+				   name.find_first_not_of(" \t\n\r") != std::string::npos;
+		}
 	}
 
 	Collection::Collection(
@@ -97,11 +104,10 @@ namespace grimoire::collections
 		  description(description),
 		  createdAt(std::chrono::system_clock::now())
 	{
-		if(name.empty() ||
-			name.find_first_not_of(" \t\n\r") == std::string::npos)
-		{
-			throw std::invalid_argument("Collection name canno be empty");
-		}
+		//if(name.empty() ||
+		//	name.find_first_not_of(" \t\n\r") == std::string::npos)
+		if(!isValidName(name))
+			throw std::invalid_argument("Collection name cannot be empty.");
 	}
 
 	const core::Id& Collection::getId() const
@@ -136,6 +142,11 @@ namespace grimoire::collections
 
 		for(const auto& existing : definitions)
 		{
+			if(existing->getId() == definition->getId())
+				throw std::invalid_argument(
+					"A definition with this ID already exist."
+				);
+
 			if(normalizeName(existing->getName()) ==
 				normalizeName(definition->getName()))
 				throw std::invalid_argument(
@@ -219,13 +230,10 @@ namespace grimoire::collections
 		const std::string& newName
 	)
 	{
-		if(newName.empty() ||
-			newName.find_first_not_of(" \t\n\r") == std::string::npos)
-		{
-			throw std::invalid_argument(
-				"Definition name cannot be empty"
-			);
-		}
+		//if(newName.empty() ||
+			//newName.find_first_not_of(" \t\n\r") == std::string::npos)
+		if(!isValidName(newName))
+			throw std::invalid_argument("Definition name cannot be empty.");
 
 		Definition* target = findById(id);
 
@@ -277,6 +285,19 @@ namespace grimoire::collections
 			return nullptr;
 
 		return definitions[index].get();
+	}
+
+	void Collection::setDescription(const std::string& description)
+	{
+		this->description = description;
+	}
+
+	void Collection::rename(const std::string& newName)
+	{
+		if(!isValidName(newName))
+			throw std::invalid_argument("Collection name cannot be empty.");
+
+		this->name = newName;
 	}
 
 	//	Temporal iterator
