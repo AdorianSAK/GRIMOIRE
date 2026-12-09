@@ -69,6 +69,19 @@ int main()
                   << e.what() << '\n';
     }
 
+    for(std::size_t i = 0; i < manager.getCollectionCount(); i ++)
+    {
+        const Collection* collection = manager.getCollectionAt(i);
+
+        if(collection)
+            std::cout << i << ": " << collection->getName() << "\n";
+    }
+
+    auto* invalid = manager.getCollectionAt(999);
+
+    std::cout << (invalid == nullptr) << '\n';
+
+    /*
     auto removed = manager.removeCollection(mySystem.getId());
 
     if(removed)
@@ -84,7 +97,6 @@ int main()
 
     std::cout << (missing == nullptr) << '\n';
 
-    /*
     auto* foundCollection = manager.findByName("DnD_5e");
 
     if(foundCollection)
@@ -241,6 +253,7 @@ int main()
             std::cout << definition->getName() << '\n';
     }
 
+    /*
     auto* invalid = bestiary.getDefinitionAt(
         bestiary.getDefinitionCount()
     );
@@ -252,7 +265,6 @@ int main()
     //    std::cout << definition->getName() << '\n';
     //}
 
-    /*
 
     bestiary.renameDefinition(goblinId, "Hobgoblin");
 
