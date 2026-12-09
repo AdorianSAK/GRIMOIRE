@@ -48,4 +48,107 @@ namespace grimoire::collections
 
 		return nullptr;
 	}
+
+	const Collection* CollectionManager::findById(const core::Id& id) const
+	{
+		for(const auto& collection : collections)
+		{
+			if(collection->getId() == id)
+			{
+				return collection.get();
+			}
+		}
+
+		return nullptr;
+	}
+
+	Collection* CollectionManager::findByName(const std::string& name)
+	{
+		for(const auto& collection : collections)
+		{
+			if(collection->getName() == name)
+				return collection.get();
+		}
+
+		return nullptr;
+	}
+
+	const Collection* CollectionManager::findByName(const std::string& name) const
+	{
+		for(const auto& collection : collections)
+		{
+			if(collection->getName() == name)
+				return collection.get();
+		}
+
+		return nullptr;
+	}
+
+	bool CollectionManager::renameCollection(
+		const core::Id& id,
+		const std::string& newName
+	)
+	{
+		Collection* target = findById(id);
+
+		if(!target)
+		{
+			return false;
+		}
+
+		for(const auto& collection : collections)
+		{
+			if(collection->getId() != id &&
+				collection->getName() == newName)
+			{
+				throw std::invalid_argument(
+					"A collection with this name already exists."
+				);
+			}
+		}
+
+		target->rename(newName);
+
+		return true;
+	}
+
+	std::unique_ptr<Collection> CollectionManager::removeCollection(
+		const core::Id& id
+	)
+	{
+		for(auto it = collections.begin(); it != collections.end(); it ++)
+		{
+			if((*it)->getId() == id)
+			{
+				auto removed = std::move(*it);
+
+				collections.erase(it);
+
+				return removed;
+			}
+		}
+
+		return nullptr;
+	}
+
+	std::size_t CollectionManager::getCollectionCount() const
+	{
+		return collections.size();
+	}
+
+	Collection* CollectionManager::getCollectionAt(std::size_t index)
+	{
+		if(index >= collections.size())
+			return nullptr;
+
+		return collections[index].get();
+	}
+
+	const Collection* CollectionManager::getCollectionAt(std::size_t index) const
+	{
+		if(index >= collections.size())
+			return nullptr;
+
+		return collections[index].get();
+	}
 }

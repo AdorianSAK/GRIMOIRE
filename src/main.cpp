@@ -18,15 +18,83 @@ int main()
 
     CollectionManager manager;
 
+    const CollectionManager& constManager = manager;
+
     Collection& dnd = manager.createCollection(
         "DnD_5e",
         "Dungeons & Dragons 5th Edition"
     );
 
-    std::cout << dnd.getName() << '\n';
+    std::cout << dnd.getName()
+              << " ID is " << dnd.getId().toString() << '\n';
     std::cout << dnd.getDescription() << '\n';
 
+    const auto dndId = dnd.getId();
+
+    //manager.findById(dndId);
+
+    Collection& mySystem = manager.createCollection(
+        "My_own_System",
+        "Just kidding, I have no own system"
+    );
+
+    auto* dndPtr = manager.findById(dndId);
+
+    if(dndPtr)
+    {
+        manager.renameCollection(dndPtr->getId(), "De_y_De_cinco_e");
+        std::cout << dndPtr->getName() << '\n';
+        std::cout << "It's ID is: " << dndPtr->getId().toString() << '\n';
+    }
+
+    try
+    {
+
+       manager.renameCollection(mySystem.getId(), "De_y_De_cinco_e");
+    }
+    catch(const std::invalid_argument& e)
+    {
+        std::cout << "Duplicate rejected "
+                  << e.what() << '\n';
+    }
+
+    try
+    {
+
+       manager.renameCollection(mySystem.getId(), " ");
+    }
+    catch(const std::invalid_argument& e)
+    {
+        std::cout << "No imput was given "
+                  << e.what() << '\n';
+    }
+
+    auto removed = manager.removeCollection(mySystem.getId());
+
+    if(removed)
+    {
+        std::cout << "Removed: " << removed->getName() << '\n';
+        std::cout << "ID " << removed->getId().toString() << '\n';
+    }
+
+    std::cout << "Remaining collections: "
+              << manager.getCollectionCount() << '\n';
+
+    auto* missing = manager.findById(removed->getId());
+
+    std::cout << (missing == nullptr) << '\n';
+
     /*
+    auto* foundCollection = manager.findByName("DnD_5e");
+
+    if(foundCollection)
+    {
+        std::cout << "Found " << foundCollection->getName() << '\n';
+    }else
+    {
+        std::cout << "Collection not found.\n";
+    }
+
     Id first = Id::generate();
     Id second = Id::generate();
 

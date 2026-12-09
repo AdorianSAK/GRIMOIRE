@@ -5,6 +5,7 @@
 #include <memory>
 #include <vector>
 #include <string>
+#include <cstddef>
 
 namespace grimoire::collections
 {
@@ -23,5 +24,21 @@ namespace grimoire::collections
 
 		Collection* findById(const core::Id& id);
 		const Collection* findById(const core::Id& id) const;
+
+		Collection* findByName(const std::string& name);
+		const Collection* findByName(const std::string& name) const;
+
+		bool renameCollection(
+			const core::Id& id,
+			const std::string& newName
+		);
+
+		std::unique_ptr<Collection> removeCollection(const core::Id& core);
+
+		std::size_t getCollectionCount() const;
+
+		Collection* getCollectionAt(std::size_t index);
+		const Collection* getCollectionAt(std::size_t index) const;
 	};
+
 }
