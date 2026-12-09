@@ -3,23 +3,37 @@
 #include "grimoire/collections/definition.hpp"
 #include "grimoire/collections/image_asset.hpp"
 #include "grimoire/collections/collection.hpp"
+#include "grimoire/collections/collection_manager.hpp"
+
+using grimoire::core::Id;
+using grimoire::collections::ImageFormat;
+using grimoire::collections::ImageAsset;
+using grimoire::collections::Definition;
+using grimoire::collections::Collection;
+using grimoire::collections::CollectionManager;
 
 int main()
 {
     //std::cout << "GRIMOIRE v0.1.0\n";
 
-    using grimoire::core::Id;
-    using grimoire::collections::ImageFormat;
-    using grimoire::collections::ImageAsset;
-    using grimoire::collections::Definition;
+    CollectionManager manager;
 
+    Collection& dnd = manager.createCollection(
+        "DnD_5e",
+        "Dungeons & Dragons 5th Edition"
+    );
+
+    std::cout << dnd.getName() << '\n';
+    std::cout << dnd.getDescription() << '\n';
+
+    /*
     Id first = Id::generate();
     Id second = Id::generate();
 
     std::cout << "First ID: " << first.toString() << '\n';
     std::cout << "Second ID: " << second.toString() << '\n';
-
     std::cout << "Are equal? " << (first == second) << '\n';
+    */
 
     //  ===     WARNING!    ===
     //  === TESTING CLASS   ===

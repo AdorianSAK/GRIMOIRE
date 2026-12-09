@@ -14,6 +14,7 @@ src/main.cpp
 src/core/id.cpp
 src/collections/definition.cpp
 src/collections/collection.cpp
+src/collections/collection_manager.cpp
 )
 
 target_include_directories(grimoire PRIVATE include)
