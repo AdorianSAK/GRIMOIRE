@@ -151,4 +151,40 @@ namespace grimoire::collections
 
 		return collections[index].get();
 	}
+
+	bool CollectionManager::transferDefinition(
+		const core::Id& definitionId,
+		const core::Id& sourceCollectionId,
+		const core::Id& destinationColletionId
+	)
+	{
+		Collection* source = findById(sourceCollectionId);
+		Collection* destination = findById(destinationColletionId);
+
+		if(!source || !destination)
+			return false;
+
+		if(sourceCollectionId == destinationColletionId)
+			return false;
+
+		Definition* definition = source->findById(definitionId);
+
+		if(!definition)
+			return false;
+
+		if(destination->findByName(definition->getName()))
+			throw std::invalid_argument(
+				"A definition with this name already exists in the destination collection."
+			);
+
+		std::unique_ptr<Definition> transferred =
+			source->removeDefinition(definitionId);
+
+		if(!transferred)
+			return false;
+
+		destination->addDefinition(std::move(transferred));
+
+		return true;
+	}
 }

@@ -39,6 +39,12 @@ namespace grimoire::collections
 
 		Collection* getCollectionAt(std::size_t index);
 		const Collection* getCollectionAt(std::size_t index) const;
+
+		bool transferDefinition(
+			const core::Id& definitionId,
+			const core::Id& sourceCollectionId,
+			const core::Id& destinationCollectionId
+		);
 	};
 
 }

@@ -18,17 +18,18 @@ int main()
 
     CollectionManager manager;
 
-    const CollectionManager& constManager = manager;
+    //const CollectionManager& constManager = manager;
 
     Collection& dnd = manager.createCollection(
         "DnD_5e",
         "Dungeons & Dragons 5th Edition"
     );
 
+    /*
     std::cout << dnd.getName()
               << " ID is " << dnd.getId().toString() << '\n';
     std::cout << dnd.getDescription() << '\n';
-
+    */
     const auto dndId = dnd.getId();
 
     //manager.findById(dndId);
@@ -39,6 +40,49 @@ int main()
     );
 
     auto* dndPtr = manager.findById(dndId);
+
+    const auto mySystemId = mySystem.getId();
+
+    class TestDefinition : public grimoire::collections::Definition
+    {
+    public:
+        using Definition::Definition;
+
+        std::string getType() const override
+        {
+            return "Type";
+        }
+    };
+
+    auto goblin = std::make_unique<TestDefinition>(
+        "Goblin",
+        "A small, cunning humanoid."
+    );
+
+    const auto goblinId = goblin->getId();
+
+    dnd.addDefinition(std::move(goblin));
+
+    auto* goblinPtr = dnd.findById(goblinId);
+
+    manager.transferDefinition(goblinId, dndId, mySystemId);
+
+    for(std::size_t i = 0; i < mySystem.getDefinitionCount(); i ++)
+    {
+        auto* definition = mySystem.getDefinitionAt(i);
+
+        if(definition)
+            std::cout << definition->getName() << '\n';
+    }
+
+    auto* transferred = mySystem.findById(goblinId);
+
+    std::cout << "ID preserved: "
+              << (transferred != nullptr) << '\n';
+
+    std::cout << ":D\n";
+
+    //=========
 
     if(dndPtr)
     {
@@ -136,28 +180,10 @@ int main()
     std::cout << "Definitions: "
               << bestiary.getDefinitionCount() << '\n';
     */
-
-    class TestDefinition : public grimoire::collections::Definition
-    {
-    public:
-        using Definition::Definition;
-
-        std::string getType() const override
-        {
-            return "Type";
-        }
-    };
-
-    auto goblin = std::make_unique<TestDefinition>(
-        "Goblin",
-        "A small, cunning humanoid."
-    );
-
-    const auto goblinId = goblin->getId();
     
     bestiary.addDefinition(std::move(goblin));
 
-    auto* goblinPtr = bestiary.findById(goblinId);
+//    auto* goblinPtr = bestiary.findById(goblinId);
 
     bestiary.addDefinition(
         std::make_unique<TestDefinition>("Orc", "A brutish humanoid.")
