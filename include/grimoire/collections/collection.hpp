@@ -12,8 +12,11 @@
 
 namespace grimoire::collections
 {
+	class CollectionManager;
+
 	class Collection
 	{
+		friend class CollectionManager;
 	private:
 		const core::Id id;
 
@@ -24,6 +27,8 @@ namespace grimoire::collections
 
 		std::vector<std::unique_ptr<Definition>> definitions;
 		void sortDefinitions();
+
+		void reserveDefinitionSlot();
 
 	public:
 		Collection(

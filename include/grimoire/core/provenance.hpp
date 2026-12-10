@@ -13,6 +13,7 @@ namespace grimoire::core
 		Id sourceCollectionId;
 
 		std::string sourceName;
+		std::string sourceCollectionName;
 
 		std::chrono::system_clock::time_point copiedAt;
 	};

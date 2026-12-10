@@ -300,6 +300,11 @@ namespace grimoire::collections
 		this->name = newName;
 	}
 
+	void Collection::reserveDefinitionSlot()
+	{
+		definitions.reserve(definitions.size() + 1);
+	}
+
 	//	Temporal iterator
 	/*
 	const std::vector<std::unique_ptr<Definition>>&

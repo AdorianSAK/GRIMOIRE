@@ -7,6 +7,7 @@
 #include <chrono>
 #include <optional>
 #include <string>
+#include <memory>
 
 namespace grimoire::collections
 {
@@ -49,5 +50,10 @@ namespace grimoire::collections
 		const std::optional<ImageAsset>& getImage() const;
 
 		void setDescription(const std::string& description);
+
+		virtual std::unique_ptr<Definition> clone(
+			const std::string& newName,
+			const core::Provenance& provenance
+		) const = 0;
 	};
 }

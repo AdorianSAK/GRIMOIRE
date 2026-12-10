@@ -155,16 +155,16 @@ namespace grimoire::collections
 	bool CollectionManager::transferDefinition(
 		const core::Id& definitionId,
 		const core::Id& sourceCollectionId,
-		const core::Id& destinationColletionId
+		const core::Id& destinationCollectionId
 	)
 	{
 		Collection* source = findById(sourceCollectionId);
-		Collection* destination = findById(destinationColletionId);
+		Collection* destination = findById(destinationCollectionId);
 
 		if(!source || !destination)
 			return false;
 
-		if(sourceCollectionId == destinationColletionId)
+		if(sourceCollectionId == destinationCollectionId)
 			return false;
 
 		Definition* definition = source->findById(definitionId);
@@ -176,6 +176,15 @@ namespace grimoire::collections
 			throw std::invalid_argument(
 				"A definition with this name already exists in the destination collection."
 			);
+
+		if(destination->findById(definitionId))
+		{
+			throw std::invalid_argument(
+				"A Definition with this ID already exists in the destination Collection"
+			);
+		}
+
+		destination->reserveDefinitionSlot();
 
 		std::unique_ptr<Definition> transferred =
 			source->removeDefinition(definitionId);

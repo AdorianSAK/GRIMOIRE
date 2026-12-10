@@ -45,6 +45,12 @@ namespace grimoire::collections
 			const core::Id& sourceCollectionId,
 			const core::Id& destinationCollectionId
 		);
+
+		bool copyDefinition(
+			const core::Id& definitionId,
+			const core::Id& sourceCollectionId,
+			const core::Id& destinationCollectionId
+		);
 	};
 
 }
