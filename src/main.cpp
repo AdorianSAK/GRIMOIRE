@@ -71,6 +71,31 @@ int main()
     const auto anotherGoblinId = anotherGoblin->getId();
     const auto orcId = orc->getId();
 
+    grimoire::core::Provenance provenance{
+        goblin->getId(),
+        dndId,
+        goblin->getName(),
+        dnd.getName(),
+        std::chrono::system_clock::now()
+    };
+
+    auto goblinCopy = goblin->clone(
+        "Goblin (1)",
+        provenance
+    );
+
+    std::cout << "Original ID: "
+              << goblin->getId().toString() << '\n';
+
+    std::cout << "Copy ID: "
+              << goblinCopy->getId().toString() << '\n';
+
+    std::cout << "Copy type: "
+              << goblinCopy->getType() << '\n';
+
+    std::cout << "Copy name: "
+              << goblinCopy->getName() << '\n';
+
     mySystem.addDefinition(std::move(anotherGoblin));
     dnd.addDefinition(std::move(goblin));
     dnd.addDefinition(std::move(orc));;
