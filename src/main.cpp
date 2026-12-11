@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <iostream>
 #include "grimoire/core/id.hpp"
 #include "grimoire/collections/definition.hpp"
@@ -12,134 +13,31 @@ using grimoire::collections::Definition;
 using grimoire::collections::Collection;
 using grimoire::collections::CollectionManager;
 
+void showProvenance(const Definition& definition);
+
 int main()
 {
-    class TestDefinition : public grimoire::collections::Definition
-    {
-    public:
-        using Definition::Definition;
-
-        std::string getType() const override
-        {
-            return "Type";
-        }
-
-        std::unique_ptr<Definition> clone(
-            const std::string& newName,
-            const grimoire::core::Provenance& provenance
-        ) const override
-        {
-            return std::make_unique<TestDefinition>(
-                newName,
-                getDescription(),
-                provenance,
-                getImage()
-            );
-        }
-    };
-
     CollectionManager manager;
 
-    Collection& dnd = manager.createCollection(
-        "DnD_5e",
-        "Dungeons & Dragons 5th Edition"
+    auto& testCollection = manager.createCollection(
+        "Test_Collection",
+        "Collection used for testing."
     );
 
-    const auto dndId = dnd.getId();
+    std::cout << "Created: "
+              << testCollection.getName() << '\n';
 
-    Collection& mySystem = manager.createCollection(
-        "My_own_System",
-        "Just kidding, I have no own system"
-    );
+    auto* foundById = manager.findById(testCollection.getId());
+    auto* foundByName = manager.findByName("Test_Collection");
 
-    const auto mySystemId = mySystem.getId();
-
-    auto goblin = std::make_unique<TestDefinition>(
-        "Goblin",
-        "A small, cunning humanoid."
-    );
-    auto orc = std::make_unique<TestDefinition>(
-        "Orc",
-        "A brutish humanoid."
-    );
-    auto anotherGoblin = std::make_unique<TestDefinition>(
-        "Goblin",
-        "A small, cunning humanoid."
-    );
-
-    const auto goblinId = goblin->getId();
-    const auto anotherGoblinId = anotherGoblin->getId();
-    const auto orcId = orc->getId();
-
-    grimoire::core::Provenance provenance{
-        goblin->getId(),
-        dndId,
-        goblin->getName(),
-        dnd.getName(),
-        std::chrono::system_clock::now()
-    };
-
-    auto goblinCopy = goblin->clone(
-        "Goblin (1)",
-        provenance
-    );
-
-    std::cout << "Original ID: "
-              << goblin->getId().toString() << '\n';
-
-    std::cout << "Copy ID: "
-              << goblinCopy->getId().toString() << '\n';
-
-    std::cout << "Copy type: "
-              << goblinCopy->getType() << '\n';
-
-    std::cout << "Copy name: "
-              << goblinCopy->getName() << '\n';
-
-    mySystem.addDefinition(std::move(anotherGoblin));
-    dnd.addDefinition(std::move(goblin));
-    dnd.addDefinition(std::move(orc));;
-
-    const auto fakeDefinitionId = Id::generate();
-
-    std::cout << "Source " << dnd.getDefinitionCount() << '\n';
-    std::cout << "destination " << mySystem.getDefinitionCount() << '\n';
-
-    //  Transfers
-
-    bool result = manager.transferDefinition(
-        fakeDefinitionId,
-        dndId,
-        mySystemId
-    );
-
-    std::cout << "Transfer successful? " << result << '\n';
-
-    const auto fakeSourceCollectionId = Id::generate();
-    const auto fakeDestinationId = Id::generate();
-
-    result = manager.transferDefinition(
-        goblinId,
-        dndId,
-        fakeDestinationId
-    );
-
-    std::cout << "Tranfer to a fake destination successful? " << result << '\n';
-
-    result = manager.transferDefinition(
-        goblinId,
-        dndId,
-        dndId
-    );
-
-    std::cout << "Transfer from source to source successful? " << result << '\n';
+    std::cout << "Found by ID: " << (foundById != nullptr) << '\n';
+    std::cout << "Found by name: " << (foundByName != nullptr) << '\n';
 
     try
     {
-        result = manager.transferDefinition(
-            goblinId,
-            dndId,
-            mySystemId
+        auto& test2Collection = manager.createCollection(
+            "Test_Collection",
+            "Collection used for testing."
         );
     }catch(const std::invalid_argument& e)
     {
@@ -147,30 +45,96 @@ int main()
                   << e.what() << '\n';
     }
 
-    std::cout << "Transfer of repeated names successful?? " << result << '\n';
+    const auto randomId = Id::generate();
 
-    result = manager.transferDefinition(
-        goblinId,
-        fakeSourceCollectionId,
-        mySystemId
+    auto* collectionAttemp = manager.findById(randomId);
+
+    std::cout << "nonexistent ID returns a Collection from "
+              << testCollection.getName() << "? "
+              << (collectionAttemp != nullptr) << '\n';
+
+    std::string newName = "Modified_Test_Collection";
+
+    std::cout << testCollection.getName() << " name was changed to "
+              << newName << '\n';
+
+    manager.renameCollection(
+        testCollection.getId(),
+        newName
     );
 
-    std::cout << "Transfer from fake source sucessful? " << result << '\n';
+    std::cout << testCollection.getName() << '\n';
 
-    //  Successfull transfer
+    std::string secondTestingName = "Collecion_one";
 
-    result = manager.transferDefinition(
-        orcId,
-        dndId,
-        mySystemId
+    auto& anotherCollection = manager.createCollection(
+        secondTestingName,
+        "Collection used for testing."
     );
 
-    std::cout << "Transfer Orc to My System successful? " << result << '\n';
+    try
+    {
+        manager.renameCollection(
+            testCollection.getId(),
+            secondTestingName
+        );
+    }catch(const std::invalid_argument& e)
+    {
+        std::cout << "Duplicate rejected "
+                  << e.what() << '\n';
+    }
 
-    //  End of Transfers
+    auto removed = manager.removeCollection(anotherCollection.getId());
 
-    std::cout << "Source " << dnd.getDefinitionCount() << '\n';
-    std::cout << "destination " << mySystem.getDefinitionCount() << '\n';
+    if(removed)
+    {
+        std::cout << "Removed: " << removed->getName() << '\n';
+        std::cout << "ID " << removed->getId().toString() << '\n';
+    }
+
+    auto anotherRemove = manager.removeCollection(anotherCollection.getId());
+    auto finalRemove = manager.removeCollection(testCollection.getId());
+
+    std::cout << "Trying to remove nonexistent collection, "
+              << "was possible? "
+              << (anotherRemove != nullptr) << '\n';
+
+    auto& first = manager.createCollection("First");
+    auto& second = manager.createCollection("Second");
+    auto& Third = manager.createCollection("Third");
+
+    std::cout << manager.getCollectionAt(0)->getName() << '\n';
+    std::cout << manager.getCollectionAt(1)->getName() << '\n';
+    std::cout << manager.getCollectionAt(2)->getName() << '\n';
+
+    std::cout << (manager.getCollectionAt(3) == nullptr) << '\n';
+    std::cout << (manager.getCollectionAt(999) == nullptr) << '\n';
+
+    const CollectionManager& constManager = manager;
+    const Collection* collection = constManager.getCollectionAt(0);
+
+    
 
     return 0;
+}
+
+void showProvenance(const Definition& definition)
+{
+    const auto& provenance = definition.getProvenance();
+
+    if(!provenance)
+    {
+        std::cout << "No provenance available.\n";
+        return;
+    }
+
+    std::cout << "=== Provenance ===\n"
+              << "Source Definition ID: "
+              << provenance->sourceId.toString() << '\n'
+              << "Source Collection Id: "
+              << provenance->sourceCollectionId.toString() << '\n'
+              << "Source Definition: "
+              << provenance->sourceName << '\n'
+              << "Source Collection: "
+              << provenance->sourceCollectionName << '\n';
 }

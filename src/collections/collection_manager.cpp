@@ -1,13 +1,55 @@
 #include "grimoire/collections/collection_manager.hpp"
 
-#include <algorithm>
-#include <cctype>
+#include <chrono>
 #include <cstddef>
 #include <memory>
 #include <stdexcept>
+#include <string>
+#include <utility>
 
 namespace grimoire::collections
 {
+	namespace
+	{
+		/*
+		std::string numberAvailableCheck(
+			const std::string& originalName,
+			std::size_t& counter,
+			const Collection& destination
+		)
+		{
+			if(!destination.findByName(originalName + "(" + std::to_string(counter) + ")"))
+				return originalName + "(" + std::to_string(counter) + ")";
+
+			return(numberAvailableCheck(
+				originalName + "(" + std::to_string(counter ++) + ")", counter, destination)
+			);
+		}
+		*/
+
+		std::string generateCopyName(
+			const std::string& originalName,
+			const Collection& destination
+		)
+		{
+			if(!destination.findByName(originalName))
+				return originalName;
+
+			std::size_t counter = 1;
+			//std::string newCreatedName = originalName + " ("
+			//						   + std::to_string(counter) + ")";
+
+			//return numberAvailableCheck(originalName, counter, destination);
+
+			while(destination.findByName(
+					originalName + " (" + std::to_string(counter) + ")"))
+			{
+				counter ++;
+			}
+			return originalName + " (" + std::to_string(counter) + ")";
+		}
+	}
+
 	Collection& CollectionManager::createCollection(
 		const std::string& name,
 		const std::string& description
@@ -203,6 +245,64 @@ namespace grimoire::collections
 		const core::Id& destinationCollectionId
 	)
 	{
-		
+		Collection* source = findById(sourceCollectionId);
+		Collection* destination = findById(destinationCollectionId);
+
+		if(!source || !destination)
+			return false;
+
+		Definition* original = source->findById(definitionId);
+
+		if(!original)
+			return false;
+
+		const std::string newName = generateCopyName(
+			original->getName(),
+			*destination
+		);
+
+		const core::Provenance provenance{
+			original->getId(),
+			source->getId(),
+			original->getName(),
+			source->getName(),
+			std::chrono::system_clock::now()
+		};
+
+		std::unique_ptr<Definition> copy = original->clone(
+			newName,
+			provenance
+		);
+
+		destination->reserveDefinitionSlot();
+		destination->addDefinition(std::move(copy));
+
+		return true;
+	}
+
+	Collection* CollectionManager::findCollectionContainingDefinition(
+		const core::Id& definitionId
+	)
+	{
+		for(const auto& collection : collections)
+		{
+			if(collection->findById(definitionId))
+				return collection.get();
+		}
+
+		return nullptr;
+	}
+
+	const Collection* CollectionManager::findCollectionContainingDefinition(
+		const core::Id& definitionId
+	) const
+	{
+		for(const auto& collection : collections)
+		{
+			if(collection->findById(definitionId))
+				return collection.get();
+		}
+
+		return nullptr;
 	}
 }

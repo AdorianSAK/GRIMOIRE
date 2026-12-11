@@ -33,7 +33,7 @@ namespace grimoire::collections
 			const std::string& newName
 		);
 
-		std::unique_ptr<Collection> removeCollection(const core::Id& core);
+		std::unique_ptr<Collection> removeCollection(const core::Id& id);
 
 		std::size_t getCollectionCount() const;
 
@@ -51,6 +51,14 @@ namespace grimoire::collections
 			const core::Id& sourceCollectionId,
 			const core::Id& destinationCollectionId
 		);
+
+		Collection* findCollectionContainingDefinition(
+			const core::Id& definitionId
+		);
+
+		const Collection* findCollectionContainingDefinition(
+			const core::Id& definitionId
+		) const;
 	};
 
 }
