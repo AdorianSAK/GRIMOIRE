@@ -196,4 +196,13 @@ namespace grimoire::collections
 
 		return true;
 	}
+
+	bool CollectionManager::copyDefinition(
+		const core::Id& definitionId,
+		const core::Id& sourceCollectionId,
+		const core::Id& destinationCollectionId
+	)
+	{
+		
+	}
 }
