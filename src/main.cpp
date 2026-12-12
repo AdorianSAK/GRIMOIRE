@@ -1,5 +1,9 @@
+#include <cstddef>
 #include <cstdlib>
 #include <iostream>
+#include <memory>
+#include <stdexcept>
+#include <type_traits>
 #include "grimoire/core/id.hpp"
 #include "grimoire/collections/definition.hpp"
 #include "grimoire/collections/image_asset.hpp"
@@ -19,6 +23,7 @@ int main()
 {
     CollectionManager manager;
 
+    /*
     auto& testCollection = manager.createCollection(
         "Test_Collection",
         "Collection used for testing."
@@ -101,7 +106,9 @@ int main()
 
     auto& first = manager.createCollection("First");
     auto& second = manager.createCollection("Second");
-    auto& Third = manager.createCollection("Third");
+    auto& third = manager.createCollection("Third");
+
+    //const auto secondId = second.getId();
 
     std::cout << manager.getCollectionAt(0)->getName() << '\n';
     std::cout << manager.getCollectionAt(1)->getName() << '\n';
@@ -112,8 +119,221 @@ int main()
 
     const CollectionManager& constManager = manager;
     const Collection* collection = constManager.getCollectionAt(0);
+    */
+
+    class TestDefinition : public grimoire::collections::Definition
+    {
+    public:
+        using Definition::Definition;
+
+        std::string getType() const override
+        {
+            return "Type";
+        }
+
+        std::unique_ptr<Definition> clone(
+            const std::string& newName,
+            const grimoire::core::Provenance& provenance
+        ) const override
+        {
+            return std::make_unique<TestDefinition>(
+                newName,
+                getDescription(),
+                provenance,
+                getImage()
+            );
+        }
+
+        ~TestDefinition() override
+        {
+            std::cout << "TestDefinition destroyed: "
+                      << getName() << '\n';
+        }
+    };
+
+    //  END LONG LONG TEST
+    /*
+    auto goblin = std::make_unique<TestDefinition>("Goblin");
+    const auto goblinId = goblin->getId();
+    auto& first = manager.createCollection("First");
+    auto& second = manager.createCollection("Second");
+    second.addDefinition(std::move(goblin));
+
+    for(std::size_t i = 0; i < manager.getCollectionCount(); i ++)
+    {
+        std::cout << "Number of definitions at "
+                  << manager.getCollectionAt(i)->getName()
+                  << ": "
+                  << manager.getCollectionAt(i)->getDefinitionCount() << '\n';
+    }
+
+    Definition* original = second.findById(goblinId);
+
+    if(!original)
+    {
+        std::cout << "Program failed to create \"original\" Definition\n";
+        return 0;
+    }
+
+    const auto originalName = original->getName();
+    const auto originalId = original->getId();
+
+    Collection* originalOwner = 
+        manager.findCollectionContainingDefinition(original->getId());
+
+    std::cout << "ID of " << original->getName() << " at "
+              << originalOwner->getName() << ": "
+              << original->getId().toString() << '\n';
+
+    Definition* beforeCopy = original;
+
+    //  Copy being made
+
+    manager.copyDefinition(
+        goblinId,
+        second.getId(),
+        first.getId()
+    );
+
+    //  Questions
+
+    std::cout << "Copy was made, is original goblin still on it's collection? "
+              << (second.findById(originalId) != nullptr) << '\n';
+
+    std::cout << "Does the first goblin created ID still matches the one at Second? "
+              << (goblinId == second.findByName("Goblin")->getId()) << '\n';
+
+    std::cout << "Does the definition still has its address? "
+              << (original == beforeCopy) << '\n';
+
+    Definition* foundCopied = nullptr;
+
+    for(std::size_t i = 0; i < first.getDefinitionCount(); i ++)
+    {
+        if("Goblin" == first.getDefinitionAt(i)->getName())
+        {
+            foundCopied = first.findByName("Goblin");
+            break;
+        }
+    }
+
+    if(foundCopied)
+    {
+        const grimoire::core::Id copiedId = foundCopied->getId();
+
+        std::cout << "Was the copy found at first? "
+                  << (foundCopied != nullptr) << '\n';
+
+        std::cout << "Are the original and the copy the same ID? "
+                  << (originalId == copiedId) << '\n';
+    }
+
+    //  END LONG LONG TEST
 
     
+    auto& first = manager.createCollection("First");
+    auto& second = manager.createCollection("Second");
+
+    auto goblin1 = std::make_unique<TestDefinition>("Goblin");
+    auto goblin2 = std::make_unique<TestDefinition>("Goblin");
+
+    const auto goblin1Id = goblin1->getId();
+    const auto goblin2Id = goblin2->getId();
+
+    first.addDefinition(std::move(goblin1));
+    second.addDefinition(std::move(goblin2));
+
+    try
+    {
+        manager.transferDefinition(
+            goblin1Id,
+            first.getId(),
+            second.getId()
+        );
+    }catch(const std::invalid_argument& e)
+    {
+        std::cout << "Transfer rejected " << e.what() << '\n';
+    }
+
+    std::cout << "First still has Goblin "
+              << (first.findById(goblin1Id) != nullptr)
+              << '\n';
+
+    std::cout << "Second still has its Goblin: "
+              << (second.findById(goblin2Id) != nullptr)
+              << '\n';
+
+    std::cout << "First count: "
+              << first.getDefinitionCount() << '\n';
+
+    std::cout << "Second count: "
+              <<second.getDefinitionCount() << '\n';
+
+    //  Test 3
+
+    
+    auto goblin = std::make_unique<TestDefinition>(
+        "Goblin",
+        "A small, cunning humanoid."
+    );
+
+    const auto goblinId = goblin->getId();
+    first.addDefinition(std::move(goblin));
+    
+
+    //  Some test
+
+    const auto invalidId = Id::generate();
+
+    //std::cout << (second.findById(goblin2Id) != nullptr) << '\n';
+
+    const bool result = manager.transferDefinition(
+        goblin2Id,
+        second.getId(),
+        invalidId
+    );
+
+    std::cout << "Transfer succeeded? " << result << '\n';
+    std::cout << "Second still has Goblin: "
+              << (second.findById(goblin2Id) != nullptr)
+              << '\n';
+
+    const bool intoSame = manager.transferDefinition(
+        goblin2Id,
+        second.getId(),
+        second.getId()
+    );
+
+    std::cout << "Transfer from Second to Second was possible? "
+              << intoSame << '\n';
+
+    bool invalidCheck = manager.copyDefinition(
+        goblin2Id,
+        invalidId,
+        second.getId()
+    );
+
+    std::cout << "Was possible to copy from Invalid Source? "
+              << invalidCheck << '\n';
+
+    invalidCheck = manager.copyDefinition(
+        goblin2Id,
+        second.getId(),
+        invalidId
+    );
+
+    std::cout << "Was possible to copy to Invalid Destination? "
+              << invalidCheck << '\n';
+
+    invalidCheck = manager.copyDefinition(
+        invalidId,
+        second.getId(),
+        first.getId()
+    );
+
+    std::cout << "Was possible to copy to Invalid Definition? "
+              << invalidCheck << '\n';
+    */
 
     return 0;
 }
