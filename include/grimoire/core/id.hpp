@@ -16,6 +16,7 @@ namespace grimoire::core
 
 	public:
 		static Id generate();
+		static Id fromString(const std::string& value);
 
 		std::string toString() const;
 

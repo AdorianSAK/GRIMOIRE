@@ -26,7 +26,6 @@ namespace grimoire::collections
 
 	protected:
 		const std::chrono::system_clock::time_point createdAt;
-
 		const std::optional<core::Provenance> provenance;
 		const std::optional<ImageAsset> image;
 
@@ -36,6 +35,15 @@ namespace grimoire::collections
 			const std::string& description = "",
 			std::optional<core::Provenance> provenance = std::nullopt,
 			std::optional<ImageAsset> image = std::nullopt
+		);
+
+		Definition(
+			const core::Id& id,
+			const std::string& name,
+			const std::string& description,
+			const std::chrono::system_clock::time_point& createdAt,
+			std::optional<core::Provenance> provenance,
+			std::optional<ImageAsset> image
 		);
 
 		virtual ~Definition() = default;

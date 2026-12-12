@@ -1,7 +1,9 @@
+plantuml
 @startuml
 title GRIMOIRE - Domain Model
 
 skinparam classAttributeIconSize 0
+skinparam linetype ortho
 
 ' ==================================================
 ' LAYER 1: APPLICATION, COLLECTIONS AND GAMES
@@ -11,10 +13,29 @@ class Application {
     - activeGameId
 }
 
+class CollectionManager {
+    + createCollection(name, description)
+    + findById(id)
+    + findByName(name)
+    + renameCollection(id, newName)
+    + removeCollection(id)
+    + transferDefinition(definitionId, sourceId, destinationId)
+    + copyDefinition(definitionId, sourceId, destinationId)
+    + findCollectionContainingDefinition(definitionId)
+}
+
 class Collection {
     - id
     - name
-    - version
+    - description
+    - createdAt
+    + addDefinition(definition)
+    + findById(id)
+    + findByName(name)
+    + removeDefinition(id)
+    + renameDefinition(id, newName)
+    + getDefinitionCount()
+    + getDefinitionAt(index)
 }
 
 class Game {
@@ -27,37 +48,128 @@ class Game {
 abstract class Definition {
     - id
     - name
+    - description
+    - createdAt
+    - provenance
+    - image
+    + getType()
+    + clone(newName, provenance)
 }
 
 class ActorDefinition
 class ObjectDefinition
+class TroopDefinition
+class RecipeDefinition
+class AudioAsset
+class EnvironmentDefinition
+
+class ImageAsset {
+    - format
+}
+
+class Provenance {
+    - sourceId
+    - sourceCollectionId
+    - sourceName
+    - sourceCollectionName
+    - copiedAt
+}
 
 abstract class GameEntity {
     - id
     - name
-    - provenance
 }
 
-class Actor
-class Object
+class Actor {
+    - currentHP
+    - maximumHP
+    - armorClass
+    - conditions
+}
 
-Application "1" o-- "*" Collection : accesses
-Application "1" o-- "*" Game : manages
+class Object {
+    - weight
+    - value
+    - durability
+    - properties
+}
 
-Collection "1" *-- "*" Definition : contains
+' Application ownership
+
+Application "1" *-- "1" CollectionManager : owns
+Application "1" *-- "*" Game : manages
+
+' Collection ownership
+
+CollectionManager "1" *-- "*" Collection : owns
+Collection "1" *-- "*" Definition : owns
+
+' Definition inheritance
 
 Definition <|-- ActorDefinition
 Definition <|-- ObjectDefinition
+Definition <|-- TroopDefinition
+Definition <|-- RecipeDefinition
+Definition <|-- AudioAsset
+Definition <|-- EnvironmentDefinition
 
-Game "1" *-- "*" GameEntity : contains
+' Definition metadata
+
+Definition "1" *-- "0..1" Provenance
+Definition "1" *-- "0..1" ImageAsset
+
+' Game ownership
+
+Game "1" *-- "*" GameEntity : owns
 
 GameEntity <|-- Actor
 GameEntity <|-- Object
 
+' Definition instantiation
+
 ActorDefinition ..> Actor : creates snapshot
 ObjectDefinition ..> Object : creates snapshot
 
+' Game uses Collections
+
 Game "*" --> "*" Collection : uses
+
+note right of CollectionManager
+  Coordinates Collection operations.
+
+  Transfer:
+  - Moves ownership.
+  - Preserves Definition identity.
+
+  Copy:
+  - Creates a new Definition.
+  - Generates a new identity.
+  - Records provenance.
+  - Preserves the concrete Definition type.
+end note
+
+note right of Definition
+  Abstract base class.
+
+  clone() is a polymorphic operation.
+  Every concrete Definition must
+  implement its own cloning behavior.
+end note
+
+note right of Provenance
+  Optional metadata describing
+  the origin of a copied Definition.
+
+  Original Definitions do not
+  necessarily have provenance.
+end note
+
+note right of ImageAsset
+  Represents image metadata.
+
+  Physical asset storage and
+  duplication belong to Infrastructure.
+end note
 
 
 ' ==================================================
@@ -79,6 +191,7 @@ class CharacterData {
 }
 
 class Inventory
+
 abstract class ResourcePool {
     - id
     - name
@@ -96,6 +209,12 @@ ResourcePool <|-- InventoryResource
 
 InventoryResource --> Object : tracks quantity of
 
+Actor "1" *-- "0..1" CreatureData
+Actor "1" *-- "0..1" CharacterData
+
+Actor "1" *-- "1" Inventory
+Actor "1" *-- "*" ResourcePool
+
 note right of InventoryResource
   Does not maintain an independent
   quantity.
@@ -104,34 +223,18 @@ note right of InventoryResource
   of its associated inventory object.
 end note
 
-class Provenance
+note right of Actor
+  CreatureData and CharacterData
+  are optional capabilities.
 
-class Actor {
-    - currentHP
-    - maximumHP
-    - armorClass
-    - conditions
-}
-
-Actor "1" *-- "0..1" CreatureData
-Actor "1" *-- "0..1" CharacterData
-
-Actor "1" *-- "1" Inventory
-Actor "1" *-- "*" ResourcePool
-
-GameEntity "1" *-- "1" Provenance
+  An Actor may have either,
+  both, or neither.
+end note
 
 
 ' ==================================================
 ' LAYER 3: OBJECTS AND INVENTORY
 ' ==================================================
-
-class Object {
-    - weight
-    - value
-    - durability
-    - properties
-}
 
 class InventoryEntry {
     - quantity
@@ -158,25 +261,25 @@ note right of Object
   - Actor inventory
   - Container
   - World location
+
+  Inventory references Objects;
+  it does not own them.
 end note
+
 
 ' ==================================================
 ' LAYER 4: GROUPS, PARTY AND ENCOUNTERS
 ' ==================================================
 
-class Party {
-}
-
-class PartyMember {
-}
+class Party
+class PartyMember
 
 class Group {
     - id
     - name
 }
 
-class GroupMember {
-}
+class GroupMember
 
 class ActorStateSnapshot {
     - capturedAt
@@ -197,19 +300,16 @@ class EncounterParticipant {
     - turnOrderPosition
 }
 
-
 ' Game ownership
 
 Game "1" *-- "0..1" Party
 Game "1" *-- "*" Group
 Game "1" *-- "*" Encounter
 
-
 ' Party membership
 
 Party "1" *-- "*" PartyMember
 PartyMember "*" --> "1" Actor : references
-
 
 ' Group membership and reset baseline
 
@@ -218,14 +318,10 @@ GroupMember "*" --> "1" Actor : references
 
 GroupMember "1" *-- "1" ActorStateSnapshot : baseline
 
-
 ' Encounter participation
 
 Encounter "1" *-- "*" EncounterParticipant
 EncounterParticipant "*" --> "1" Actor : references
-
-
-' Explanatory notes
 
 note right of Group
   A Group organizes existing Actors.
@@ -249,8 +345,9 @@ note bottom of PartyMember
   ownership of an Actor.
 end note
 
+
 ' ==================================================
-' LAYER 5B: TRASH AND HISTORY
+' LAYER 5: TRASH AND HISTORY
 ' ==================================================
 
 class Trash
@@ -272,24 +369,19 @@ class HistoryEntry {
     - entityId
 }
 
-
 ' Game ownership
 
 Game "1" *-- "1" Trash
 Game "1" *-- "1" History
 
-
 ' Trash management
 
 Trash "1" *-- "*" TrashEntry
-
 TrashEntry "1" --> "0..1" GameEntity : preserves
-
 
 ' Historical records
 
 History "1" *-- "*" HistoryEntry
-
 
 note right of TrashEntry
   Preserves an entity until
@@ -306,17 +398,12 @@ note right of HistoryEntry
 
   References may identify entities
   that no longer exist.
-
 end note
+
 
 ' ==================================================
 ' LAYER 6A: TROOPS
 ' ==================================================
-
-class TroopDefinition {
-    - id
-    - name
-}
 
 class TroopEntry {
     - quantity
@@ -333,14 +420,10 @@ note right of TroopDefinition
   instances atomically.
 end note
 
+
 ' ==================================================
 ' LAYER 6B: CRAFTING
 ' ==================================================
-
-class Recipe {
-    - id
-    - name
-}
 
 class RecipeIngredient {
     - quantity
@@ -357,14 +440,12 @@ class CraftingResult {
     - customEdited
 }
 
-Definition <|-- Recipe
-
-Recipe "1" *-- "*" RecipeIngredient
+RecipeDefinition "1" *-- "*" RecipeIngredient
 RecipeIngredient "*" --> "1" ObjectDefinition : requires
 
 Game "1" *-- "*" CraftingOperation
 
-CraftingOperation "*" --> "1" Recipe : uses
+CraftingOperation "*" --> "1" RecipeDefinition : uses
 CraftingOperation "*" --> "1" Actor : performed by
 
 CraftingOperation "1" *-- "0..1" CraftingResult
@@ -386,23 +467,12 @@ note right of CraftingResult
   a completed crafting operation.
 
   Custom editing is optional.
-
 end note
+
 
 ' ==================================================
 ' LAYER 6C: AUDIO AND ENVIRONMENTS
 ' ==================================================
-
-class AudioAsset {
-    - id
-    - name
-    - filePath
-}
-
-class Environment {
-    - id
-    - name
-}
 
 class EnvironmentChannel {
     - channelType
@@ -426,11 +496,7 @@ class AudioPlayback {
     - position
 }
 
-Collection "1" *-- "*" AudioAsset : stores
-
-Collection "1" *-- "*" Environment : stores
-
-Environment "1" *-- "4" EnvironmentChannel
+EnvironmentDefinition "1" *-- "4" EnvironmentChannel
 EnvironmentChannel "*" --> "0..1" AudioAsset : uses
 
 Application "1" *-- "1" AudioSystem
@@ -439,7 +505,7 @@ AudioSystem "1" *-- "4" AudioChannel
 AudioChannel "1" *-- "0..1" AudioPlayback
 AudioPlayback "*" --> "1" AudioAsset : plays
 
-note right of Environment
+note right of EnvironmentDefinition
   Reusable configuration containing
   the four standard audio channels:
 
@@ -454,8 +520,7 @@ note right of AudioSystem
 
   Playing an Environment applies
   its configuration without
-  modifying its definition.
-  
+  modifying its Definition.
 end note
 
 @enduml
