@@ -36,6 +36,13 @@ namespace grimoire::collections
 			const std::string& description = ""
 		);
 
+		Collection(
+			const core::Id& id,
+			const std::string& name,
+			const std::string& description,
+			const std::chrono::system_clock::time_point& creatdAt
+		);
+
 		const core::Id& getId() const;
 		const std::string& getName() const;
 		const std::string& getDescription() const;

@@ -110,6 +110,21 @@ namespace grimoire::collections
 			throw std::invalid_argument("Collection name cannot be empty.");
 	}
 
+	Collection::Collection(
+		const core::Id& id,
+		const std::string& name,
+		const std::string& description,
+		const std::chrono::system_clock::time_point& createdAt
+	)
+		:	id(id),
+			name(name),
+			description(description),
+			createdAt(createdAt)
+	{
+		if(!isValidName(name))
+			throw std::invalid_argument("Collection name cannot be empty.");
+	}
+
 	const core::Id& Collection::getId() const
 	{
 		return id;

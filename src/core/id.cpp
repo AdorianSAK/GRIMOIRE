@@ -61,7 +61,7 @@ namespace grimoire::core
 			}
 
 			std::string pair{value[i], value[i + 1]};
-			std::cout << pair << '\n';
+			//std::cout << pair << '\n';	//	Debug text
 
 			bytes[byteIndex] = static_cast<std::uint8_t>(
 				std::stoul(pair, nullptr, 16)
