@@ -236,14 +236,15 @@ int main()
     std::cout << "ID: " << restored->getId().toString() << '\n';
     std::cout << "Description: " << restored->getDescription() << '\n';
 
-    std::cout << "Definitions: ";
     for(size_t i = 0; i < restored->getDefinitionCount(); i ++)
     {
-        std::cout << restored->getDefinitionAt(i)->getName();
-        if((i + 1) < restored->getDefinitionCount())
-            std::cout << ", ";
+        std::cout << "Definition " << restored->getDefinitionAt(i)->getName()
+                  << ":\n";
+        std::cout << "\tID: " << restored->getDefinitionAt(i)->getId().toString()
+                  << '\n';
+        std::cout << "\tDescription: " << restored->getDefinitionAt(i)->getDescription()
+                  << '\n';
     }
-    std::cout << ".\n";
 
     /*
     TestDefinition restored(
