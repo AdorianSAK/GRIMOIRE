@@ -1,11 +1,37 @@
 #include "grimoire/persistence/collection_serializer.hpp"
 
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <stdexcept>
+#include <system_error>
 
 namespace grimoire::persistence
 {
+    namespace
+    {
+        nlohmann::json serializeDefinition(
+            const collections::Definition& definition
+        )
+        {
+            const auto timestamp =
+                std::chrono::duration_cast<std::chrono::milliseconds>(
+                    definition.getCreatedAt().time_since_epoch()
+                ).count();
+
+            nlohmann::json data;
+
+            data["type"] = definition.getType();
+            data["id"] = definition.getId().toString();
+            data["name"] = definition.getName();
+            data["description"] = definition.getDescription();
+            data["created_at"] = timestamp;
+            data["provenance"] = nullptr;
+
+            return data;
+        }
+    }
+
     nlohmann::json CollectionSerializer::serialize(
         const collections::Collection& collection
     )
@@ -17,13 +43,13 @@ namespace grimoire::persistence
 
         nlohmann::json data;
 
-        data["forman_version"] = 1;
+        data["format_version"] = 1;
         data["id"] = collection.getId().toString();
         data["name"] = collection.getName();
-        data["desciption"] = collection.getDescription();
+        data["description"] = collection.getDescription();
         data["created_at"] = timestamp;
 
-        return data;;
+        return data;
     }
 
     std::unique_ptr<collections::Collection>

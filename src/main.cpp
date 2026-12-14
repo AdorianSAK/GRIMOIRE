@@ -1,5 +1,7 @@
+#include <chrono>
 #include <cstddef>
 #include <cstdlib>
+#include <ios>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
@@ -10,6 +12,7 @@
 #include "grimoire/collections/image_asset.hpp"
 #include "grimoire/collections/collection.hpp"
 #include "grimoire/collections/collection_manager.hpp"
+#include "grimoire/persistence/collection_serializer.hpp"
 #include <nlohmann/json.hpp>    //  Tempral library
 
 using grimoire::core::Id;
@@ -18,6 +21,7 @@ using grimoire::collections::ImageAsset;
 using grimoire::collections::Definition;
 using grimoire::collections::Collection;
 using grimoire::collections::CollectionManager;
+using grimoire::persistence::CollectionSerializer;
 
 void showProvenance(const Definition& definition);
 void checkDefinitionOwner(
@@ -28,6 +32,51 @@ void checkDefinitionOwner(
 
 int main()
 {
+    //CollectionManager manager;
+
+    grimoire::collections::Collection original(
+        "DnD_5e",
+        "Dungeos & Dragons 5th Edition"
+    );
+
+    auto json = grimoire::persistence::CollectionSerializer::serialize(original);
+
+    auto restored = grimoire::persistence::CollectionSerializer::deserialize(json);
+
+    std::cout << std::boolalpha
+              << "Are the original and restored same Created at? "
+              << (original.getCreatedAt() == restored->getCreatedAt())
+              << '\n';
+
+    std::cout << std::boolalpha
+              << "Are the original and restored same ID? "
+              << (original.getId() == restored->getId())
+              << '\n';
+
+    std::cout << std::boolalpha
+              << "Are the original and restored same Name? "
+              << (original.getName() == restored->getName())
+              << '\n';
+
+    std::cout << std::boolalpha
+              << "Are the original and restored same Description? "
+              << (original.getDescription() == restored->getDescription())
+              << '\n';
+
+    const auto originalMs =
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            original.getCreatedAt().time_since_epoch()
+        ).count();
+
+    const auto restoredMs =
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            restored->getCreatedAt().time_since_epoch()
+        ).count();
+
+    std::cout << "Original milliseconds " << originalMs << '\n';
+    std::cout << "Restored milliseconds " << restoredMs << '\n';
+
+    /*
     nlohmann::json data;
 
     data["name"] = "Goblin";
@@ -50,8 +99,8 @@ int main()
     std::cout << "Level: " << level << '\n';
 
     //  Recovering
-    CollectionManager manager;
-
+    
+    */
     class TestDefinition : public grimoire::collections::Definition
     {
     public:
@@ -75,6 +124,8 @@ int main()
             );
         }
     };
+
+    //
 
     /*
     TestDefinition original(
