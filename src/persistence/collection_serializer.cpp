@@ -26,7 +26,48 @@ namespace grimoire::persistence
             data["name"] = definition.getName();
             data["description"] = definition.getDescription();
             data["created_at"] = timestamp;
-            data["provenance"] = nullptr;
+            if(definition.getProvenance())
+            {
+                const auto& provenance = *definition.getProvenance();
+
+                const auto copiedAt =
+                    std::chrono::duration_cast<std::chrono::milliseconds>(
+                        provenance.copiedAt.time_since_epoch()
+                    ).count();
+
+                data["provenance"] = {
+                    {"source_id", provenance.sourceId.toString()},
+                    {"source_collection_id", provenance.sourceCollectionId.toString()},
+                    {"source_name", provenance.sourceName},
+                    {"source_collection_name", provenance.sourceCollectionName},
+                    {"copied_at", copiedAt}
+                };
+            }else
+            {
+                data["provenance"] = nullptr;
+            }
+
+            if(definition.getImage())
+            {
+                std::string format;
+
+                switch(definition.getImage()->format)
+                {
+                case collections::ImageFormat::PNG:
+                    format = "png"; break;
+                case collections::ImageFormat::JPEG:
+                    format = "jpeg";    break;
+                case collections::ImageFormat::WEBP:
+                    format = "webp";    break;
+                }
+
+                data["image"] = {
+                    {"format", format}
+                };
+            }else
+            {
+                data["image"] = nullptr;
+            }
 
             return data;
         }
@@ -49,11 +90,25 @@ namespace grimoire::persistence
         data["description"] = collection.getDescription();
         data["created_at"] = timestamp;
 
+        data["definitions"] = nlohmann::json::array();
+
+        for(std::size_t i = 0; i < collection.getDefinitionCount(); i ++)
+        {
+            const auto* definition = collection.getDefinitionAt(i);
+
+            data["definitions"].push_back(
+                serializeDefinition(*definition)
+            );
+        }
+
         return data;
     }
 
     std::unique_ptr<collections::Collection>
-    CollectionSerializer::deserialize(const nlohmann::json& data)
+    CollectionSerializer::deserialize(
+        const nlohmann::json& data,
+        const DefinitionFactory& factory
+    )
     {
         if(!data.is_object())
             throw std::invalid_argument("Collection data must be a JSON object.");
@@ -79,11 +134,19 @@ namespace grimoire::persistence
                 )
             };
 
-        return std::make_unique<collections::Collection>(
+        auto collection = std::make_unique<collections::Collection>(
             id,
             name,
             description,
             createdAt
         );
+
+        for(const auto& definitionData : data.at("definitions"))
+        {
+            auto definition = factory.create(definitionData);
+            collection->addDefinition(std::move(definition));
+        }
+
+        return collection;
     }
 }

@@ -26,6 +26,7 @@ add_executable(grimoire
   src/collections/collection.cpp
   src/collections/collection_manager.cpp
   src/persistence/collection_serializer.cpp
+  src/persistence/definition_factory.cpp
 )
 
 target_include_directories(grimoire PRIVATE include)

@@ -1,6 +1,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdlib>
+#include <cstdint>
 #include <ios>
 #include <iostream>
 #include <memory>
@@ -13,7 +14,8 @@
 #include "grimoire/collections/collection.hpp"
 #include "grimoire/collections/collection_manager.hpp"
 #include "grimoire/persistence/collection_serializer.hpp"
-#include <nlohmann/json.hpp>    //  Tempral library
+//#include <nlohmann/json.hpp>    //  Tempral library
+#include "grimoire/persistence/definition_factory.hpp"
 
 using grimoire::core::Id;
 using grimoire::collections::ImageFormat;
@@ -29,15 +31,117 @@ void checkDefinitionOwner(
     const grimoire::core::Id& definitionId,
     const std::string& expectedCollection
 );
+std::chrono::system_clock::time_point restoreTimestamp(
+    std::int64_t timestamp
+);
 
 int main()
 {
-    //CollectionManager manager;
+    class TestDefinition : public grimoire::collections::Definition
+    {
+    public:
+        using Definition::Definition;
+
+        std::string getType() const override
+        {
+            return "Type";
+        }
+
+        std::unique_ptr<Definition> clone(
+            const std::string& newName,
+            const grimoire::core::Provenance& provenance
+        ) const override
+        {
+            return std::make_unique<TestDefinition>(
+                newName,
+                getDescription(),
+                provenance,
+                getImage()
+            );
+        }
+    };
+
+    grimoire::persistence::DefinitionFactory factory;
+
+    factory.registerType(
+        "Type",
+        [](const nlohmann::json& data)
+            -> std::unique_ptr<grimoire::collections::Definition>
+        {
+            //  Reconstruction will go here.
+            const auto id = grimoire::core::Id::fromString(
+                data.at("id").get<std::string>()
+            );
+            const auto name = data.at("name").get<std::string>();
+            const auto description = data.at("description").get<std::string>();
+            const auto createdAt = restoreTimestamp(
+                data.at("created_at").get<std::int64_t>()
+            );
+            std::optional<grimoire::core::Provenance> provenance;
+
+            const auto& provenanceData = data.at("provenance");
+
+            if(!provenanceData.is_null())
+            {
+                provenance = grimoire::core::Provenance{
+                    grimoire::core::Id::fromString(
+                        provenanceData.at("source_id").get<std::string>()
+                    ),
+                    grimoire::core::Id::fromString(
+                        provenanceData.at("source_collection_id").get<std::string>()
+                    ),
+                    provenanceData.at("source_name").get<std::string>(),
+                    provenanceData.at("source_collection_name").get<std::string>(),
+                    restoreTimestamp(
+                        provenanceData.at("copied_at").get<std::int64_t>()
+                    )
+                };
+            }
+
+            std::optional<grimoire::collections::ImageAsset> image;
+
+            const auto& imageData = data.at("image");
+
+            if(!imageData.is_null())
+            {
+                const auto format = imageData.at("format").get<std::string>();
+
+                grimoire::collections::ImageFormat imageFormat;
+
+                if(format == "png")
+                    imageFormat = grimoire::collections::ImageFormat::PNG;
+                else if(format == "jpeg")
+                    imageFormat = grimoire::collections::ImageFormat::JPEG;
+                else if(format == "webp")
+                    imageFormat = grimoire::collections::ImageFormat::WEBP;
+                else
+                    throw std::invalid_argument("Unknown image format.");
+
+                image = grimoire::collections::ImageAsset{
+                    imageFormat
+                };
+            }
+
+            return std::make_unique<TestDefinition>(
+                id,
+                name,
+                description,
+                createdAt,
+                provenance,
+                image
+                );
+        }
+    );
+
+    CollectionManager manager;
 
     grimoire::collections::Collection original(
         "DnD_5e",
-        "Dungeos & Dragons 5th Edition"
+        "Dungeons & Dragons 5th Edition"
     );
+
+
+    /*
 
     auto json = grimoire::persistence::CollectionSerializer::serialize(original);
 
@@ -76,7 +180,7 @@ int main()
     std::cout << "Original milliseconds " << originalMs << '\n';
     std::cout << "Restored milliseconds " << restoredMs << '\n';
 
-    /*
+    
     nlohmann::json data;
 
     data["name"] = "Goblin";
@@ -101,38 +205,47 @@ int main()
     //  Recovering
     
     */
-    class TestDefinition : public grimoire::collections::Definition
-    {
-    public:
-        using Definition::Definition;
-
-        std::string getType() const override
-        {
-            return "Type";
-        }
-
-        std::unique_ptr<Definition> clone(
-            const std::string& newName,
-            const grimoire::core::Provenance& provenance
-        ) const override
-        {
-            return std::make_unique<TestDefinition>(
-                newName,
-                getDescription(),
-                provenance,
-                getImage()
-            );
-        }
-    };
 
     //
 
-    /*
-    TestDefinition original(
+    auto goblin = std::make_unique<TestDefinition>(
         "Goblin",
         "A small, cunning humanoid."
     );
 
+    auto orc = std::make_unique<TestDefinition>(
+        "Orc",
+        "A brutish humanoid."
+    );
+
+    original.addDefinition(std::move(goblin));
+    original.addDefinition(std::move(orc));
+
+    auto json = grimoire::persistence::CollectionSerializer::serialize(original);
+
+    auto restored =
+        grimoire::persistence::CollectionSerializer::deserialize(
+            json,
+            factory
+        );
+
+    std::cout << json.dump(4) << '\n';
+
+    std::cout << "=== " << restored->getName() << " Data ===\n";
+
+    std::cout << "ID: " << restored->getId().toString() << '\n';
+    std::cout << "Description: " << restored->getDescription() << '\n';
+
+    std::cout << "Definitions: ";
+    for(size_t i = 0; i < restored->getDefinitionCount(); i ++)
+    {
+        std::cout << restored->getDefinitionAt(i)->getName();
+        if((i + 1) < restored->getDefinitionCount())
+            std::cout << ", ";
+    }
+    std::cout << ".\n";
+
+    /*
     TestDefinition restored(
         original.getId(),
         original.getName(),
@@ -212,4 +325,15 @@ void checkDefinitionOwner(
               << " | Correct "
               << (owner->getName() == expectedCollection)
               << '\n';
+}
+
+std::chrono::system_clock::time_point restoreTimestamp(
+    std::int64_t timestamp
+)
+{
+    return std::chrono::system_clock::time_point{
+        std::chrono::duration_cast<
+            std::chrono::system_clock::duration
+        >(std::chrono::milliseconds{timestamp})
+    };
 }
