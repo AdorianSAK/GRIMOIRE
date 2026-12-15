@@ -221,6 +221,8 @@ int main()
     original.addDefinition(std::move(goblin));
     original.addDefinition(std::move(orc));
 
+    manager.copyDefinition(goblin->getId(), original.getId(), original.getId());
+
     auto json = grimoire::persistence::CollectionSerializer::serialize(original);
 
     auto restored =
@@ -244,6 +246,20 @@ int main()
                   << '\n';
         std::cout << "\tDescription: " << restored->getDefinitionAt(i)->getDescription()
                   << '\n';
+
+        const auto& provenance = restored->getDefinitionAt(i)->getProvenance();
+
+        if(provenance)
+        {
+            std::cout << "\tCopies from: " << provenance->sourceName << '\n';
+            std::cout << "\tSource Collection: "
+                      << provenance->sourceCollectionName << '\n';
+            std::cout << "\tSource Definition ID: "
+                      << provenance->sourceCollectionId.toString() << '\n';
+        }else
+        {
+            std::cout << "\tProvenance: Original Definition\n";
+        }
     }
 
     /*
