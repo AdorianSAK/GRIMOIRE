@@ -135,7 +135,7 @@ int main()
 
     CollectionManager manager;
 
-    grimoire::collections::Collection original(
+    Collection& original = manager.createCollection(
         "DnD_5e",
         "Dungeons & Dragons 5th Edition"
     );
@@ -218,10 +218,17 @@ int main()
         "A brutish humanoid."
     );
 
+    const auto goblinId = goblin->getId();
+
     original.addDefinition(std::move(goblin));
     original.addDefinition(std::move(orc));
 
-    manager.copyDefinition(goblin->getId(), original.getId(), original.getId());
+    bool copyPossible = 
+        manager.copyDefinition(
+            goblinId,
+            original.getId(),
+            original.getId()
+        );
 
     auto json = grimoire::persistence::CollectionSerializer::serialize(original);
 
@@ -251,11 +258,11 @@ int main()
 
         if(provenance)
         {
-            std::cout << "\tCopies from: " << provenance->sourceName << '\n';
+            std::cout << "\tCopied from: " << provenance->sourceName << '\n';
             std::cout << "\tSource Collection: "
                       << provenance->sourceCollectionName << '\n';
             std::cout << "\tSource Definition ID: "
-                      << provenance->sourceCollectionId.toString() << '\n';
+                      << provenance->sourceId.toString() << '\n';
         }else
         {
             std::cout << "\tProvenance: Original Definition\n";

@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <iostream>	//	Tmp include
 
 namespace grimoire::collections
 {
