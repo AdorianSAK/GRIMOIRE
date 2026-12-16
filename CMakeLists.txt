@@ -19,16 +19,41 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(nlohmann_json)
 
-add_executable(grimoire
-  src/main.cpp
+add_library(grimoire_core
   src/core/id.cpp
   src/collections/definition.cpp
   src/collections/collection.cpp
   src/collections/collection_manager.cpp
   src/persistence/collection_serializer.cpp
-  src/persistence/definition_factory.cpp
+  stc/persistence/definition_factory.cpp
 )
 
-target_include_directories(grimoire PRIVATE include)
+target_include_directories(grimoire_core PUBLIC include)
 
-target_link_libraries(grimoire PRIVATE nlohmann_json::nlohmann_json)
+target_link_libraries(grimoire_core PUBLIC
+  nlohmann_json::nlohmann_json
+)
+
+add_executable(grimoire
+  src/main.cpp
+)
+
+target_link_libraries(grimoire PRIVATE grimoire_core)
+
+include(CTest)
+
+if(BUILD_TESTING)
+  add_executable(grimoire_test
+    test/persistence/collection_serializer_tests.cpp
+    test/persistence/definition_factpry_tests.cpp
+  )
+
+  target_link_libraries(grimoire_tests PRIVATE grimoire_core)
+
+  add_test(
+    NAME grimoire_tests
+    COMMAND grimoire_tests
+
+  )
+endif()
+

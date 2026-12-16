@@ -223,6 +223,8 @@ int main()
     original.addDefinition(std::move(goblin));
     original.addDefinition(std::move(orc));
 
+    
+    //  Goblin (1) was copied
     bool copyPossible = 
         manager.copyDefinition(
             goblinId,
@@ -267,6 +269,30 @@ int main()
         {
             std::cout << "\tProvenance: Original Definition\n";
         }
+    }
+
+    auto copiedDeserializedGoblin =
+        restored->findByName("Goblin (1)"); 
+
+    auto copiedDeserializedGoblinId = copiedDeserializedGoblin->getId();
+
+    std::cout << "\nCopied goblin info directly.\n";
+    std::cout << copiedDeserializedGoblinId.toString() << '\n';
+    showProvenance(*copiedDeserializedGoblin);
+
+    const auto& provenance = copiedDeserializedGoblin->getProvenance();
+
+    if(provenance)
+    {
+        const auto copiedAt = provenance->copiedAt;
+
+        const auto timestamp =
+            std::chrono::duration_cast<std::chrono::milliseconds>(
+                copiedAt.time_since_epoch()
+            ).count();
+
+        std::cout << "Copied at (Unix milliseconds): "
+                  << timestamp << '\n';
     }
 
     /*
