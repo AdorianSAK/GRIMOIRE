@@ -25,7 +25,7 @@ add_library(grimoire_core
   src/collections/collection.cpp
   src/collections/collection_manager.cpp
   src/persistence/collection_serializer.cpp
-  stc/persistence/definition_factory.cpp
+  src/persistence/definition_factory.cpp
 )
 
 target_include_directories(grimoire_core PUBLIC include)
@@ -43,9 +43,10 @@ target_link_libraries(grimoire PRIVATE grimoire_core)
 include(CTest)
 
 if(BUILD_TESTING)
-  add_executable(grimoire_test
-    test/persistence/collection_serializer_tests.cpp
-    test/persistence/definition_factpry_tests.cpp
+  add_executable(grimoire_tests
+    tests/test_main.cpp
+    tests/persistence/collection_serializer_test.cpp
+    tests/persistence/definition_factory_test.cpp
   )
 
   target_link_libraries(grimoire_tests PRIVATE grimoire_core)
