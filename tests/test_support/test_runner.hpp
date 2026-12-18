@@ -6,6 +6,7 @@
 #include <vector>
 #include <stdexcept>
 #include <sstream>
+#include <utility>
 
 namespace test
 {
@@ -23,22 +24,22 @@ namespace test
             message << "Assertion failed: " << expression
                     << "\n Location: " << file << ':' << line;
 
-            throw std::runtine_error(message.str());
+            throw std::runtime_error(message.str());
         }
     }
 
     struct TestCase
     {
         std::string name;
-        std::functional<void()> function;
+        std::function<void()> function;
     };
 
     class TestRunner
     {
     public:
-        void add(const std::string& name, std::functional<void()> function)
+        void add(const std::string& name, std::function<void()> function)
         {
-            test.push_back({name, std::move(function)});
+            tests.push_back({name, std::move(function)});
         }
 
         int run()
@@ -46,7 +47,7 @@ namespace test
             std::size_t passed = 0;
             std::size_t failed = 0;
 
-            std::cout << "\nGRIMOIRE TEST\n";
+            std::cout << "\nGRIMOIRE TESTS\n";
             std::cout << "==============\n";
 
             for(const auto& test : tests) 
@@ -56,11 +57,11 @@ namespace test
                     test.function();
 
                     passed ++;
-                    std::cout << "[PASS]" << test.name << '\n';
+                    std::cout << "[PASS] " << test.name << '\n';
                 }catch(const std::exception& error)
                 {
                     failed ++;
-                    std::cout << "[FAIL]" << test.name
+                    std::cout << "[FAIL] " << test.name
                               << ": " << error.what() << '\n';
                 }
             }
@@ -73,14 +74,14 @@ namespace test
         }
 
     private:
-        std::std::vector<TestCase> test;
+        std::vector<TestCase> tests;
     };
 }
 
-#define REQUIRE(expression)
-    ::test::require(
-        static_cast<bool>(expression),
-        #expression,
-        __FILE__,
-        __LINE__
+#define REQUIRE(expression) \
+    ::test::require( \
+        static_cast<bool>(expression), \
+        #expression, \
+        __FILE__, \
+        __LINE__ \
     )

@@ -51,6 +51,10 @@ if(BUILD_TESTING)
 
   target_link_libraries(grimoire_tests PRIVATE grimoire_core)
 
+  target_include_directories(grimoire_tests PRIVATE
+    tests
+  )
+
   add_test(
     NAME grimoire_tests
     COMMAND grimoire_tests

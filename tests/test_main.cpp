@@ -1,9 +1,17 @@
+#include "test_support/test_runner.hpp"
 #include <iostream>
+
+void registerCollectionSerializerTests(test::TestRunner& runner);
+void registerDefinitionFactoryTests(test::TestRunner& runner);
 
 int main()
 {
-    std::cout << "GRIMOIRE TEST\n";
-    std::cout << "=============\n";
+    test::TestRunner runner;
 
-    return 0;
+    registerCollectionSerializerTests(runner);
+    registerDefinitionFactoryTests(runner);
+    //std::cout << "GRIMOIRE TEST\n";
+    //std::cout << "=============\n";
+
+    return runner.run();
 }
