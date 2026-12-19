@@ -1,5 +1,7 @@
 #pragma once
 
+#include "grimoire/collections/definition.hpp"
+
 #include <memory>
 #include <string>
 
