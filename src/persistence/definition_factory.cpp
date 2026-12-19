@@ -12,7 +12,7 @@ namespace grimoire::persistence
     {
         if(type.empty())
             throw std::invalid_argument(
-                "Deifinition type cannot be empty."
+                "Definition type cannot be empty."
             );
 
         if(!creator)
@@ -45,7 +45,7 @@ namespace grimoire::persistence
 
         if(it == creators.end())
             throw std::invalid_argument(
-                "Definition type is not resgistered."
+                "Definition type is not registered."
             );
 
         return it->second(data);
