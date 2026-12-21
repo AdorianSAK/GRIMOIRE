@@ -17,7 +17,7 @@ namespace test
 			return "TestDefinition";
 		}
 
-		std::unique_ptr<TestDefinition> clone(
+		std::unique_ptr<grimoire::collections::Definition> clone(
 			const std::string& newName,
 			const grimoire::core::Provenance& provenance
 		)const override

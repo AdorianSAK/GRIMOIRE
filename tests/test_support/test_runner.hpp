@@ -85,3 +85,21 @@ namespace test
         __FILE__, \
         __LINE__ \
     )
+
+#define REQUIRE_THROWS_AS(expression, exceptionType) \
+    do \
+    { \
+        bool caughtExpectedException = false; \
+        try \
+        { \
+            expression; \
+        } \
+        catch (const exceptionType&) \
+        { \
+            caughtExpectedException = true; \
+        } \
+        catch (...) \
+        { \
+        } \
+        REQUIRE(caughtExpectedException); \
+    }while(false)
