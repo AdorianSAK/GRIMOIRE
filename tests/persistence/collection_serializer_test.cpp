@@ -355,6 +355,41 @@ void registerCollectionSerializerTests(test::TestRunner& runner)
 			);
 		}
 	);
+
+	runner.add(
+		"CollectionSerializer rejects malformed definition data.",
+		[]()
+		{
+			const auto factory = makeDefinitionFactory();
+
+			nlohmann::json invalidData = {
+				{"format_version", 1},
+				{"id", grimoire::core::Id::generate().toString()},
+				{"name", "Test"},
+				{"description", "Test collection"},
+				{"created_at", 0},
+				{
+					"definitions",
+					nlohmann::json::array({
+						{
+							{"type", "TestDefinition"},
+							{"id", grimoire::core::Id::generate().toString()},
+							{"name", "Goblin"}
+							//	Missing description, created_at, provenance and image.
+						}
+					})
+				}
+			};
+
+			REQUIRE_THROWS_AS(
+				grimoire::persistence::CollectionSerializer::deserialize(
+					invalidData,
+					factory
+				),
+				nlohmann::json::out_of_range
+			);
+		}
+	);
 }
 
 /*
