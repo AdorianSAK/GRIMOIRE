@@ -390,6 +390,35 @@ void registerCollectionSerializerTests(test::TestRunner& runner)
 			);
 		}
 	);
+
+	runner.add(
+		"CollectionSerializer rejects non-array definitions",
+		[]()
+		{
+			auto factory = makeDefinitionFactory();
+
+			nlohmann::json data = {
+				{"format_version", 1},
+				{"id", grimoire::core::Id::generate().toString()},
+				{"name", "Test Collection"},
+				{"description", "A test collection."},
+				{"created_at", 0},
+				{"definitions", {
+					{"first", {
+						{"type", "TestDefinition"}
+					}}
+				}}
+			};
+
+			REQUIRE_THROWS_AS(
+				grimoire::persistence::CollectionSerializer::deserialize(
+					data,
+					factory
+				),
+				std::invalid_argument
+			);
+		}
+	);
 }
 
 /*

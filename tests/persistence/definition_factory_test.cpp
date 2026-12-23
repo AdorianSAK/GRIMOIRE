@@ -134,14 +134,75 @@ void registerDefinitionFactoryTests(test::TestRunner& runner)
 		{
 			grimoire::persistence::DefinitionFactory factory;
 
-			const nlohmann::json data = (
+			const nlohmann::json data = {
 				{"type", "UnknowDefinition"},
 				{"name", "Goblin"}
-			);
+			};
 
 			REQUIRE_THROWS_AS(
 				factory.create(data),
 				std::invalid_argument
+			);
+		}
+	);
+
+	runner.add(
+		"DefinitionFactory rejects missing type field",
+		[]()
+		{
+			grimoire::persistence::DefinitionFactory factory;
+
+			const nlohmann::json data = {
+				{"name", "Goblin"},
+				{"description", "A small humanoid."}
+			};
+
+			REQUIRE_THROWS_AS(
+				factory.create(data),
+				nlohmann::json::out_of_range
+			);
+		}
+	);
+
+	runner.add(
+		"DefinitionFactory rejects null creator result",
+		[]()
+		{
+			grimoire::persistence::DefinitionFactory factory;
+
+			factory.registerType(
+				"TestDefinition",
+				[](const nlohmann::json&)
+					-> std::unique_ptr<grimoire::collections::Definition>
+				{
+					return nullptr;
+				}
+			);
+
+			const nlohmann::json data = {
+				{"type", "TestDefinition"}
+			};
+
+			REQUIRE_THROWS_AS(
+				factory.create(data),
+				std::runtime_error
+			);
+		}
+	);
+
+	runner.add(
+		"DefinitionFactory rejects non-string type",
+		[]()
+		{
+			grimoire::persistence::DefinitionFactory factory;
+
+			const nlohmann::json data = {
+				{"type", 42}
+			};
+
+			REQUIRE_THROWS_AS(
+				factory.create(data),
+				nlohmann::json::type_error
 			);
 		}
 	);

@@ -141,7 +141,14 @@ namespace grimoire::persistence
             createdAt
         );
 
-        for(const auto& definitionData : data.at("definitions"))
+        const auto& definitions = data.at("definitions");
+
+        if(!definitions.is_array())
+            throw std::invalid_argument(
+                "Collection definitions must be a JSON array."
+            );
+
+        for(const auto& definitionData : definitions)
         {
             auto definition = factory.create(definitionData);
             collection->addDefinition(std::move(definition));

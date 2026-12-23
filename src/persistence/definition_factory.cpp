@@ -20,10 +20,17 @@ namespace grimoire::persistence
                 "Definition creator cannot be empty."
             );
 
+        /*
         const auto [it, inserted] = creators.emplace(
             type,
             std::move(creator)
         );
+        */
+
+        const bool inserted = creators.emplace(
+            type,
+            std::move(creator)
+        ).second;
 
         if(!inserted)
             throw std::invalid_argument(
@@ -36,7 +43,7 @@ namespace grimoire::persistence
     {
         if(!data.is_object())
             throw std::invalid_argument(
-                "Definition data must be a JSON is_object."
+                "Definition data must be a JSON object."
             );
 
         const auto& type = data.at("type").get_ref<const std::string&>();
@@ -48,6 +55,15 @@ namespace grimoire::persistence
                 "Definition type is not registered."
             );
 
-        return it->second(data);
+        //return it->second(data);
+
+        auto definition = it->second(data);
+
+        if(!definition)
+            throw std::runtime_error(
+                "Definition creator returned a null pointer."
+            );
+
+        return definition;
     }
 }
