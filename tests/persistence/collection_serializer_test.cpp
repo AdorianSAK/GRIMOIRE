@@ -419,6 +419,96 @@ void registerCollectionSerializerTests(test::TestRunner& runner)
 			);
 		}
 	);
+
+	runner.add(
+		"CollectionSerializer rejects duplicate definition IDs",
+		[]()
+		{
+			auto factory = makeDefinitionFactory();
+
+			const auto duplicateId = grimoire::core::Id::generate().toString();
+
+			nlohmann::json definition = {
+				{"type", "TestDefinition"},
+				{"id", duplicateId},
+				{"name", "Goblin"},
+				{"description", "A small creature."},
+				{"created_at", 0},
+				{"provenance", nullptr},
+				{"image", nullptr}
+			};
+
+			nlohmann::json data = {
+				{"format_version", 1},
+				{"id", grimoire::core::Id::generate().toString()},
+				{"name", "Test Collection"},
+				{"description", "A test collection."},
+				{"created_at", 0},
+				{"definitions", nlohmann::json::array({
+					definition,
+					definition
+				})}
+			};
+
+			REQUIRE_THROWS_AS(
+				grimoire::persistence::CollectionSerializer::deserialize(
+					data,
+					factory
+				),
+				std::invalid_argument
+			);
+		}
+	);
+
+	runner.add(
+		"CollectionSerializer rejects duplicate definition names",
+		[]()
+		{
+			auto factory = makeDefinitionFactory();
+
+			const auto makeDefinition = [](
+				const std::string& id,
+				const std::string& name
+			)
+			{
+				return nlohmann::json{
+					{"type", "TestDefinition"},
+					{"id", id},
+					{"name", name},
+					{"description", "A small creature."},
+					{"created_at", 0},
+					{"provenance", nullptr},
+					{"image", nullptr}
+				};
+			};
+
+			nlohmann::json data ={
+				{"format_version", 1},
+				{"id", grimoire::core::Id::generate().toString()},
+				{"name", "Test Collection"},
+				{"description", "A test collection."},
+				{"created_at", 0},
+				{"definitions", nlohmann::json::array({
+					makeDefinition(
+						grimoire::core::Id::generate().toString(),
+						"Goblin"
+					),
+					makeDefinition(
+						grimoire::core::Id::generate().toString(),
+						"gObLiN"
+					)
+				})}
+			};
+
+			REQUIRE_THROWS_AS(
+				grimoire::persistence::CollectionSerializer::deserialize(
+					data,
+					factory
+				),
+				std::invalid_argument
+			);
+		}
+	);
 }
 
 /*
