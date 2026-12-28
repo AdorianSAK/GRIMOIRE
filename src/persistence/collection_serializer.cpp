@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <stdexcept>
-#include <system_error>
 
 namespace grimoire::persistence
 {

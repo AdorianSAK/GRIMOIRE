@@ -509,6 +509,56 @@ void registerCollectionSerializerTests(test::TestRunner& runner)
 			);
 		}
 	);
+
+	runner.add(
+		"CollectionSerializer rejects non-string collection name",
+		[]()
+		{
+			const auto factory = makeDefinitionFactory();
+
+			nlohmann::json invalidData = {
+				{"format_version", 1},
+				{"id", grimoire::core::Id::generate().toString()},
+				{"name", 42},
+				{"description", "Test Collection"},
+				{"created at", 0},
+				{"definitions", nlohmann::json::array()}
+			};
+
+			REQUIRE_THROWS_AS(
+				grimoire::persistence::CollectionSerializer::deserialize(
+					invalidData,
+					factory
+				),
+				nlohmann::json::type_error
+			);
+		}
+	);
+
+	runner.add(
+		"CollectionSerializer rejects non-integer timestamp",
+		[]()
+		{
+			const auto factory = makeDefinitionFactory();
+
+			nlohmann::json invalidData = {
+				{"format_version", 1},
+				{"id", grimoire::core::Id::generate().toString()},
+				{"name", "Test Collection"},
+				{"description", "Test Collection"},
+				{"created_at", "yesterday"},
+				{"definitions", nlohmann::json::array()}
+			};
+
+			REQUIRE_THROWS_AS(
+				grimoire::persistence::CollectionSerializer::deserialize(
+					invalidData,
+					factory
+				),
+				nlohmann::json::type_error
+			);
+		}
+	);
 }
 
 /*
