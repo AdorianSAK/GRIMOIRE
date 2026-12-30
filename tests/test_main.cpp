@@ -3,6 +3,7 @@
 
 void registerCollectionSerializerTests(test::TestRunner& runner);
 void registerDefinitionFactoryTests(test::TestRunner& runner);
+void registerCollectionTests(test::TestRunner& runner);
 
 int main()
 {
@@ -10,6 +11,7 @@ int main()
 
     registerCollectionSerializerTests(runner);
     registerDefinitionFactoryTests(runner);
+    registerCollectionTests(runner);
     //std::cout << "GRIMOIRE TEST\n";
     //std::cout << "=============\n";
 

@@ -1,7 +1,5 @@
 #include "grimoire/collections/definition.hpp"
-#include "grimoire/collections/image_asset.hpp"
 
-#include <optional>
 #include <stdexcept>
 #include <utility>
 

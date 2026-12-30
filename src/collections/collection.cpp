@@ -1,8 +1,8 @@
 #include "grimoire/collections/collection.hpp"
 
-#include <chrono>
 #include <stdexcept>
 #include <algorithm>
+#include <cctype>
 
 namespace grimoire::collections
 {
@@ -77,8 +77,14 @@ namespace grimoire::collections
 						return zerosI > zerosJ;
 				}else
 				{
-					if(lhs[i] != rhs[j])
-						return lhs[i] < rhs[j];
+					const unsigned char left =
+						static_cast<unsigned char>(std::tolower(lhs[i]));
+
+					const unsigned char right =
+						static_cast<unsigned char>(std::tolower(rhs[j]));
+
+					if(left != right)
+						return left < right;
 
 					i ++;
 					j ++;
@@ -104,8 +110,6 @@ namespace grimoire::collections
 		  description(description),
 		  createdAt(std::chrono::system_clock::now())
 	{
-		//if(name.empty() ||
-		//	name.find_first_not_of(" \t\n\r") == std::string::npos)
 		if(!isValidName(name))
 			throw std::invalid_argument("Collection name cannot be empty.");
 	}
@@ -245,8 +249,6 @@ namespace grimoire::collections
 		const std::string& newName
 	)
 	{
-		//if(newName.empty() ||
-			//newName.find_first_not_of(" \t\n\r") == std::string::npos)
 		if(!isValidName(newName))
 			throw std::invalid_argument("Definition name cannot be empty.");
 
@@ -319,13 +321,4 @@ namespace grimoire::collections
 	{
 		definitions.reserve(definitions.size() + 1);
 	}
-
-	//	Temporal iterator
-	/*
-	const std::vector<std::unique_ptr<Definition>>&
-	Collection::getDefinitions() const
-	{
-		return definitions;
-	}
-	*/
 }

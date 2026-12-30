@@ -47,6 +47,7 @@ if(BUILD_TESTING)
     tests/test_main.cpp
     tests/persistence/collection_serializer_test.cpp
     tests/persistence/definition_factory_test.cpp
+    tests/collections/collection_test.cpp
   )
 
   target_link_libraries(grimoire_tests PRIVATE grimoire_core)

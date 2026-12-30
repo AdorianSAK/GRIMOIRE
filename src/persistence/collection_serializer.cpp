@@ -58,6 +58,8 @@ namespace grimoire::persistence
                     format = "jpeg";    break;
                 case collections::ImageFormat::WEBP:
                     format = "webp";    break;
+                default:
+                    throw std::invalid_argument("Unsupported image format.");
                 }
 
                 data["image"] = {

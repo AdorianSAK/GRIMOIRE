@@ -6,7 +6,6 @@
 #include <chrono>
 #include <memory>
 #include <vector>
-//#include <algorithm>
 #include <cstddef>
 #include <string>
 
@@ -40,7 +39,7 @@ namespace grimoire::collections
 			const core::Id& id,
 			const std::string& name,
 			const std::string& description,
-			const std::chrono::system_clock::time_point& creatdAt
+			const std::chrono::system_clock::time_point& createdAt
 		);
 
 		const core::Id& getId() const;
@@ -71,8 +70,5 @@ namespace grimoire::collections
 
 		void setDescription(const std::string& description);
 		void rename(const std::string& newName);
-
-		//	Temporal Definition iterator
-		//const std::vector<std::unique_ptr<Definition>>& getDefinitions() const;
 	};
 }
