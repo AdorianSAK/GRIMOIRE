@@ -1,3 +1,5 @@
 build/
+trashCode
+fake*.cpp
 #/src/fake.cpp
 #*.png

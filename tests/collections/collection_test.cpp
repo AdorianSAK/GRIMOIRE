@@ -3,6 +3,10 @@
 #include "test_support/test_definition.hpp"
 
 #include <chrono>
+#include <locale>
+#include <memory>
+#include <ratio>
+#include <stdexcept>
 #include <utility>
 #include <optional>
 
@@ -300,7 +304,7 @@ void registerCollectionTests(test::TestRunner& runner)
     );
 
     runner.add(
-        "Collection can change its definition name.",
+        "Collection can change its own definition name.",
         []()
         {
             grimoire::collections::Collection collection("D&D 5e");
@@ -308,10 +312,87 @@ void registerCollectionTests(test::TestRunner& runner)
             auto definition =
                 std::make_unique<test::TestDefinition>("Goblin");
         
-            auto definitionId = definition->getId();
+            const auto definitionId = definition->getId();
         
-            collection.addDefinition(definitionId);
-            //collection.renameDefinition();
+            collection.addDefinition(std::move(definition));
+            
+            REQUIRE(collection.renameDefinition(definitionId, "Hobgoblin"));
+            REQUIRE(collection.findById(definitionId)->getName() == "Hobgoblin");
+        }
+    );
+
+    runner.add(
+        "Collection cannot change its definitions names to an existent one.",
+        []()
+        {
+            grimoire::collections::Collection collection("D&D 5e");
+
+            auto goblin =
+                std::make_unique<test::TestDefinition>("Goblin");
+            const auto goblinId = goblin->getId();
+            auto hobgoblin =
+                std::make_unique<test::TestDefinition>("Hobgoblin");
+            const auto hobgoblinId = hobgoblin->getId();
+
+            collection.addDefinition(std::move(goblin));
+            collection.addDefinition(std::move(hobgoblin));
+
+            REQUIRE_THROWS_AS(
+                collection.renameDefinition(hobgoblinId, "Goblin"),
+                std::invalid_argument
+            );
+        }
+    );
+
+    runner.add(
+        "Collection cannot change the name of a nonexistent Definition.",
+        []()
+        {
+            grimoire::collections::Collection collection("D&D 5e");
+
+            const auto someID = grimoire::core::Id::generate();
+
+            REQUIRE(!collection.renameDefinition(someID, "Some Name"));
+        }
+    );
+
+    runner.add(
+        "Collection cannot rename its definitions to spaces.",
+        []()
+        {
+            grimoire::collections::Collection collection("D&D 5e");
+
+            auto definition =
+                std::make_unique<test::TestDefinition>("Goblin");
+            const auto definitionId = definition->getId();
+
+            collection.addDefinition(std::move(definition));
+
+            REQUIRE_THROWS_AS(
+                collection.renameDefinition(definitionId, "   "),
+                std::invalid_argument
+            );
+        }
+    );
+
+    runner.add(
+        "Collection can show info from a read-only variable.",
+        []()
+        {
+            grimoire::collections::Collection collection("D&D 5e");
+
+            auto definition =
+                std::make_unique<test::TestDefinition>("Goblin");
+
+            const auto definitionId = definition->getId();
+
+            collection.addDefinition(std::move(definition));
+
+            const grimoire::collections::Collection& readOnly = collection;
+
+            REQUIRE(readOnly.findByName("Goblin") != nullptr);
+            REQUIRE(readOnly.findById(definitionId) != nullptr);
+            REQUIRE(readOnly.getDefinitionAt(0) != nullptr);
         }
     );
 }

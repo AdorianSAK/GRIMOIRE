@@ -163,7 +163,7 @@ namespace grimoire::collections
 		{
 			if(existing->getId() == definition->getId())
 				throw std::invalid_argument(
-					"A definition with this ID already exist."
+					"A definition with this ID already exists."
 				);
 
 			if(normalizeName(existing->getName()) ==
@@ -282,7 +282,6 @@ namespace grimoire::collections
 			definitions.end(),
 			[](const auto& a, const auto& b)
 			{
-				//return a->getName() < b->getName();
 				return naturalLess(a->getName(), b->getName());
 			}
 		);

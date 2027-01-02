@@ -1,33 +1,19 @@
 #include "grimoire/collections/collection_manager.hpp"
 
+#include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstddef>
+#include <iostream>	//	Tmp include
 #include <memory>
 #include <stdexcept>
 #include <string>
 #include <utility>
-#include <iostream>	//	Tmp include
 
 namespace grimoire::collections
 {
 	namespace
 	{
-		/*
-		std::string numberAvailableCheck(
-			const std::string& originalName,
-			std::size_t& counter,
-			const Collection& destination
-		)
-		{
-			if(!destination.findByName(originalName + "(" + std::to_string(counter) + ")"))
-				return originalName + "(" + std::to_string(counter) + ")";
-
-			return(numberAvailableCheck(
-				originalName + "(" + std::to_string(counter ++) + ")", counter, destination)
-			);
-		}
-		*/
-
 		std::string generateCopyName(
 			const std::string& originalName,
 			const Collection& destination
@@ -37,10 +23,6 @@ namespace grimoire::collections
 				return originalName;
 
 			std::size_t counter = 1;
-			//std::string newCreatedName = originalName + " ("
-			//						   + std::to_string(counter) + ")";
-
-			//return numberAvailableCheck(originalName, counter, destination);
 
 			while(destination.findByName(
 					originalName + " (" + std::to_string(counter) + ")"))
@@ -48,6 +30,23 @@ namespace grimoire::collections
 				counter ++;
 			}
 			return originalName + " (" + std::to_string(counter) + ")";
+		}
+
+		std::string normalizeName(const std::string& name)
+		{
+			std::string normalized = name;
+
+			std::transform(
+				normalized.begin(),
+				normalized.end(),
+				normalized.begin(),
+				[](unsigned char character)
+				{
+					return static_cast<char>(std::tolower(character));
+				}
+			);
+
+			return normalized;
 		}
 	}
 
@@ -59,7 +58,7 @@ namespace grimoire::collections
 		//	Check whether a Collection with this name already exists.
 		for(const auto& collection : collections)
 		{
-			if(collection->getName() == name)
+			if(normalizeName(collection->getName()) == normalizeName(name))
 			{
 				throw std::invalid_argument(
 					"A collection with this name already exists."
@@ -109,7 +108,7 @@ namespace grimoire::collections
 	{
 		for(const auto& collection : collections)
 		{
-			if(collection->getName() == name)
+			if(normalizeName(collection->getName()) == normalizeName(name))
 				return collection.get();
 		}
 
@@ -120,7 +119,7 @@ namespace grimoire::collections
 	{
 		for(const auto& collection : collections)
 		{
-			if(collection->getName() == name)
+			if(normalizeName(collection->getName()) == normalizeName(name))
 				return collection.get();
 		}
 
@@ -142,7 +141,7 @@ namespace grimoire::collections
 		for(const auto& collection : collections)
 		{
 			if(collection->getId() != id &&
-				collection->getName() == newName)
+				normalizeName(collection->getName()) == normalizeName(newName))
 			{
 				throw std::invalid_argument(
 					"A collection with this name already exists."
